@@ -37,8 +37,8 @@
     const heroCopy = document.querySelector('.hero-copy');
     setHeroCopy(
       heroCopy,
-      'I write and plan content for products that are hard to explain.',
-      'Most of my recent work has been in B2B SaaS, APIs, logistics, cybersecurity, and enterprise software. I write articles, commercial pages, comparisons, guides, and help decide what should be created or refreshed next.'
+      'SEO content strategy for complex B2B products',
+      'I plan and write the content buyers need to understand, compare, and choose complex software. My work spans B2B SaaS, APIs, logistics, cybersecurity, and enterprise software.'
     );
     addNote(heroCopy, '50+ Harry Potter rewatches. That explains some of the website.');
   } else if (body.classList.contains('page-strategy')) {
@@ -52,7 +52,7 @@
     setHeroCopy(
       pageHero,
       "A library of things I've written and helped build.",
-      'Articles, website copy, commercial pages, eBooks, and other client work. The full-page previews scroll inside their own frames, so you can look through the work without leaving the page.'
+      'Start with three selected samples or browse the full collection by format. You can read the published pages or look through the original layouts in the previews.'
     );
     addNote(pageHero, "Restricted Section. Except you're allowed to open everything.");
   } else if (body.classList.contains('page-cases')) {

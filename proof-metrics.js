@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   const configs=[
     {el:strongs[0],start:29,end:3842,prefix:'',suffix:'',duration:1750,delay:0,showStart:true,label:'DigitalAPI Organic Search sessions increased from 29 to 3,842'},
-    {el:strongs[1],start:0,end:2500,prefix:'~',suffix:'',duration:1500,delay:260,showStart:true,label:'Learniverse monthly organic visits increased from 0 to approximately 2,500'},
     {el:strongs[2],start:0,end:5,prefix:'',suffix:' years',duration:1150,delay:520,showStart:false,label:'5 years across full-time and independent content work'}
   ];
 
@@ -31,9 +30,9 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   const fmt=value=>Math.round(value).toLocaleString('en-US');
 
-  configs.forEach((cfg,index)=>{
+  configs.forEach((cfg)=>{
     cfg.el.classList.add('proof-live');
-    if(index===2)cfg.el.classList.add('proof-years');
+    if(cfg.el===strongs[2])cfg.el.classList.add('proof-years');
     cfg.el.setAttribute('aria-label',cfg.label);
 
     const parts=[];
