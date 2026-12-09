@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     cancel(frame);
     if(!state||frame.scrollTop<=0){frame.scrollTop=0;return;}
     const start=frame.scrollTop;
-    const duration=Math.max(520,Math.min(1250,420+start*.12));
+    const duration=frame.closest('#articles') ? Math.max(650,Math.min(1550,560+start*.18)) : Math.max(520,Math.min(1250,420+start*.12));
     const begun=performance.now();
     const tick=now=>{
       const live=states.get(frame);
@@ -241,18 +241,31 @@ document.addEventListener('DOMContentLoaded',()=>{
     eagerLoad(frame);
     frame.classList.add('is-auto-touring');
     state.shell.classList.add('is-touring');
-    let last=performance.now();
+    const isArticle=Boolean(frame.closest('#articles'));
+    const started=performance.now();
+    let last=started;
+    // Keep a fractional position separate from the browser's rounded scrollTop.
+    let position=frame.scrollTop;
     const tick=now=>{
       const live=states.get(frame);
       if(!live||!live.hovering||live.manual){frame.classList.remove('is-auto-touring');return;}
-      const dt=Math.min(.04,Math.max(.001,(now-last)/1000));
+      const dt=Math.min(.032,Math.max(0,(now-last)/1000));
       last=now;
       const target=Math.max(0,frame.scrollHeight-frame.clientHeight);
-      const distance=Math.max(0,target-frame.scrollTop);
-      if(distance<=1){live.raf=0;frame.scrollTop=target;frame.classList.remove('is-auto-touring');return;}
-      const total=Math.max(1,target);
-      const speed=Math.max(420,Math.min(980,total/8.2));
-      frame.scrollTop=Math.min(target,frame.scrollTop+speed*dt);
+      if(!isArticle){
+        const distance=Math.max(0,target-frame.scrollTop);
+        if(distance<=1){live.raf=0;frame.scrollTop=target;frame.classList.remove('is-auto-touring');return;}
+        const speed=Math.max(420,Math.min(980,Math.max(1,target)/8.2));
+        frame.scrollTop=Math.min(target,frame.scrollTop+speed*dt);
+      }else{
+        const distance=target-position;
+        if(distance<=.5){live.raf=0;frame.scrollTop=target;frame.classList.remove('is-auto-touring');return;}
+        const progress=Math.min(1,Math.max(0,(now-started)/720));
+        const acceleration=progress*progress*(3-2*progress);
+        const braking=Math.min(1,Math.max(.18,distance/34));
+        position=Math.min(target,position+44*dt*acceleration*braking);
+        frame.scrollTop=position;
+      }
       live.raf=requestAnimationFrame(tick);
     };
     state.raf=requestAnimationFrame(tick);
