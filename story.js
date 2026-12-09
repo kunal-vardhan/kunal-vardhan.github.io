@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     cancel(frame);
     if(!state||frame.scrollTop<=0){frame.scrollTop=0;return;}
     const start=frame.scrollTop;
-    const duration=frame.closest('#articles') ? Math.max(650,Math.min(1550,560+start*.18)) : Math.max(520,Math.min(1250,420+start*.12));
+    const duration=Math.max(520,Math.min(1250,420+start*.12));
     const begun=performance.now();
     const tick=now=>{
       const live=states.get(frame);
@@ -234,38 +234,58 @@ document.addEventListener('DOMContentLoaded',()=>{
     state.raf=requestAnimationFrame(tick);
   };
 
+  const articlePixelsPerSecond=16;
+  const stopArticleTour=(frame,state,finished=false)=>{
+    const animation=state.animation;
+    if(!animation)return;
+    const elapsed=Math.max(0,Number(animation.currentTime)||0);
+    const traveled=finished?state.travel:Math.min(state.travel,elapsed*articlePixelsPerSecond/1000);
+    state.animation=null;
+    animation.cancel();
+    frame.scrollTop=state.origin+traveled;
+    frame.classList.remove('is-auto-touring');
+    state.shell.classList.remove('is-touring');
+  };
+  const startArticleTour=(frame,state)=>{
+    if(!state.hovering||state.manual||state.animation||document.hidden)return;
+    const travel=frame.scrollHeight-frame.clientHeight-frame.scrollTop;
+    if(travel<1)return;
+    state.origin=frame.scrollTop;
+    state.travel=travel;
+    frame.classList.add('is-auto-touring');
+    state.shell.classList.add('is-touring');
+    // The browser interpolates subpixel image motion without changing scrollTop each frame.
+    const animation=state.track.animate(
+      [{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,'+(-travel)+'px,0)'}],
+      {duration:travel*1000/articlePixelsPerSecond,easing:'linear',fill:'forwards'}
+    );
+    state.animation=animation;
+    animation.onfinish=()=>{
+      if(state.animation!==animation)return;
+      stopArticleTour(frame,state,true);
+      startArticleTour(frame,state);
+    };
+  };
+
   const startTour=frame=>{
     const state=states.get(frame);
     if(!state||state.manual)return;
     cancel(frame);
     eagerLoad(frame);
+    if(state.track){startArticleTour(frame,state);return;}
     frame.classList.add('is-auto-touring');
     state.shell.classList.add('is-touring');
-    const isArticle=Boolean(frame.closest('#articles'));
-    const started=performance.now();
-    let last=started;
-    // Keep a fractional position separate from the browser's rounded scrollTop.
-    let position=frame.scrollTop;
+    let last=performance.now();
     const tick=now=>{
       const live=states.get(frame);
       if(!live||!live.hovering||live.manual){frame.classList.remove('is-auto-touring');return;}
-      const dt=Math.min(.032,Math.max(0,(now-last)/1000));
+      const dt=Math.min(.04,Math.max(.001,(now-last)/1000));
       last=now;
       const target=Math.max(0,frame.scrollHeight-frame.clientHeight);
-      if(!isArticle){
-        const distance=Math.max(0,target-frame.scrollTop);
-        if(distance<=1){live.raf=0;frame.scrollTop=target;frame.classList.remove('is-auto-touring');return;}
-        const speed=Math.max(420,Math.min(980,Math.max(1,target)/8.2));
-        frame.scrollTop=Math.min(target,frame.scrollTop+speed*dt);
-      }else{
-        const distance=target-position;
-        if(distance<=.5){live.raf=0;frame.scrollTop=target;frame.classList.remove('is-auto-touring');return;}
-        const progress=Math.min(1,Math.max(0,(now-started)/720));
-        const acceleration=progress*progress*(3-2*progress);
-        const braking=Math.min(1,Math.max(.18,distance/34));
-        position=Math.min(target,position+44*dt*acceleration*braking);
-        frame.scrollTop=position;
-      }
+      const distance=Math.max(0,target-frame.scrollTop);
+      if(distance<=1){live.raf=0;frame.scrollTop=target;frame.classList.remove('is-auto-touring');return;}
+      const speed=Math.max(420,Math.min(980,Math.max(1,target)/8.2));
+      frame.scrollTop=Math.min(target,frame.scrollTop+speed*dt);
       live.raf=requestAnimationFrame(tick);
     };
     state.raf=requestAnimationFrame(tick);
@@ -284,19 +304,36 @@ document.addEventListener('DOMContentLoaded',()=>{
     hint.textContent='hover to preview ↓';
     shell.appendChild(hint);
 
-    const state={raf:0,hovering:false,manual:false,shell};
+    let track=null;
+    if(frame.closest('#articles')&&typeof frame.animate==='function'){
+      track=document.createElement('div');
+      track.className='article-preview-track';
+      while(frame.firstChild)track.appendChild(frame.firstChild);
+      frame.appendChild(track);
+      frame.style.overflowAnchor='none';
+    }
+    const state={raf:0,hovering:false,manual:false,shell,track,animation:null,origin:0,travel:0};
     states.set(frame,state);
+    if(track){
+      frame.addEventListener('load',()=>startArticleTour(frame,state),true);
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden)stopArticleTour(frame,state);
+        else startArticleTour(frame,state);
+      });
+    }
 
     const takeManual=()=>{
       if(!state.hovering)return;
       state.manual=true;
+      if(track)stopArticleTour(frame,state);
       cancel(frame);
       frame.classList.remove('is-auto-touring');
       shell.classList.remove('is-touring');
       shell.classList.add('is-manual');
     };
 
-    frame.addEventListener('pointerenter',()=>{
+    frame.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='touch')return;
       state.hovering=true;
       state.manual=false;
       shell.classList.remove('is-manual');
@@ -308,9 +345,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       cancel(frame);
       frame.classList.remove('is-auto-touring');
       shell.classList.remove('is-touring','is-manual');
-      returnTop(frame);
+      if(track)stopArticleTour(frame,state);
+      else returnTop(frame);
     });
-    frame.addEventListener('wheel',takeManual,{passive:true});
+    frame.addEventListener('wheel',takeManual,{passive:!track});
     frame.addEventListener('pointerdown',takeManual,{passive:true});
     frame.addEventListener('keydown',takeManual);
   });
