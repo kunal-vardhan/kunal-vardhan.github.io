@@ -305,28 +305,8 @@
     }
   }
 
-  /* Same-origin page movement gets one quiet curtain. */
-  const curtain = document.createElement('div');
-  curtain.className = 'world-curtain';
-  curtain.setAttribute('aria-hidden', 'true');
-  body.appendChild(curtain);
-
-  if (!reduceMotion.matches) {
-    document.addEventListener('click', event => {
-      const link = event.target.closest('a[href]');
-      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (link.target === '_blank' || link.hasAttribute('download')) return;
-      const href = link.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
-      let url;
-      try { url = new URL(link.href, location.href); } catch { return; }
-      if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
-      event.preventDefault();
-      body.classList.add('world-leaving');
-      setTimeout(() => { location.href = url.href; }, 420);
-    });
-  }
+  /* Native navigation keeps browser history usable; clear stale transition state on restore. */
+  window.addEventListener('pageshow', () => body.classList.remove('world-leaving'));
 
   /* Spells are easter eggs, not navigation requirements. */
   const status = document.createElement('div');
