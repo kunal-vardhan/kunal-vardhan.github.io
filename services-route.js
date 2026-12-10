@@ -1,0 +1,1 @@
+(() => { const routes={'#writing':'/services/content-marketing/','#strategy':'/services/content-strategy/','#audit':'/services/technical-seo/'}; location.replace(routes[location.hash] || '/services/'); })();
