@@ -3,7 +3,40 @@ if(toggle&&mount){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');let dispose=null,serial=0;
  toggle.hidden=false;
  const hide=()=>{serial++;dispose?.();dispose=null;mount.hidden=true;mount.replaceChildren();toggle.textContent='Open 3D book';toggle.setAttribute('aria-expanded','false');};
- const fail=()=>{dispose?.();dispose=null;const p=document.createElement('p'),a=document.createElement('a');p.setAttribute('role','status');p.textContent='The 3D view isn’t available here. ';a.href='/work.html#ebooks';a.textContent='Read the original pages';p.append(a);mount.replaceChildren(p);};
+ const fail=()=>{
+  dispose?.();dispose=null;
+  const controller=new AbortController(),on=(el,key,fn)=>el.addEventListener(key,fn,{signal:controller.signal});
+  const style=document.createElement('style');style.textContent=`
+  .desk-css-view{height:260px;display:grid;place-items:center;perspective:850px;touch-action:pan-y pinch-zoom;cursor:grab}
+  .desk-css-view:active{cursor:grabbing}
+  .desk-css-book{--rx:13deg;--ry:-24deg;--hinge:0deg;position:relative;width:136px;height:181px;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;will-change:transform}
+  .desk-css-paper,.desk-css-back,.desk-css-hinge,.desk-css-printed{position:absolute;inset:0;border-radius:2px 4px 4px 2px}
+  .desk-css-back{background:#142633;transform:translateZ(-10px);box-shadow:0 14px 30px #0009}
+  .desk-css-paper{transform:translateZ(10px);background:#e8d9b6;box-shadow:0 0 0 2px #172a36}
+  .desk-css-paper img,.desk-css-printed img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;pointer-events:none}
+  .desk-css-edges{position:absolute;top:3px;bottom:3px;left:calc(100% - 10px);width:20px;background:repeating-linear-gradient(90deg,#f2e5c1 0px,#f2e5c1 2px,#b29e75 3px,#f2e5c1 4px);transform:rotateY(90deg);border-radius:2px}
+  .desk-css-spine{position:absolute;top:0;bottom:0;left:-10px;width:20px;background:#1a3040;transform:rotateY(-90deg);border-radius:3px}
+  .desk-css-hinge{transform-origin:left center;transform:translateZ(12px) rotateY(var(--hinge));transform-style:preserve-3d;transition:transform .36s cubic-bezier(.25,.72,.24,1)}
+  .desk-css-printed{overflow:hidden;backface-visibility:hidden;border:1px solid #b49e6d;background:#f3e9d1}
+  .desk-css-printed.back{transform:rotateY(180deg);background:linear-gradient(90deg,#d4c19a,#f1e7d1 17%,#e2d3b0)}
+  @media(prefers-reduced-motion:reduce){.desk-css-hinge{transition:none}}`;
+  const view=document.createElement('div');view.className='desk-css-view';view.tabIndex=0;view.setAttribute('aria-label','Interactive eBook. Drag or use the arrow keys to rotate.');
+  const object=document.createElement('div');object.className='desk-css-book';object.setAttribute('aria-hidden','true');
+  object.innerHTML='<div class="desk-css-back"></div><div class="desk-css-spine"></div><div class="desk-css-edges"></div><div class="desk-css-paper"></div><div class="desk-css-hinge"><div class="desk-css-printed"><img src="/ebook-previews/meal-plan-page-01.webp" alt="" draggable="false"></div><div class="desk-css-printed back"></div></div>';
+  view.append(object);
+  const tools=document.createElement('div');tools.className='desk-book-tools';tools.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  const make=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='desk-book-control';b.textContent=label;on(b,'click',fn);tools.append(b);return b;};
+  const note=document.createElement('p');note.className='desk-book-status';note.textContent='Drag to rotate, or open the cover to see the first inside page.';
+  let rx=13,ry=-24,isOpen=false,drag=null;
+  const pose=()=>{object.style.setProperty('--rx',rx+'deg');object.style.setProperty('--ry',ry+'deg');};
+  make('Rotate book',()=>{ry+=24;pose();});
+  const cover=make('Open cover',()=>{isOpen=!isOpen;cover.textContent=isOpen?'Close cover':'Open cover';cover.setAttribute('aria-pressed',String(isOpen));object.style.setProperty('--hinge',isOpen?'-126deg':'0deg');const paper=object.querySelector('.desk-css-paper');if(isOpen&&!paper.firstChild){const im=new Image();im.src='/ebook-previews/meal-plan-page-02.webp';im.alt='';paper.append(im);}});cover.setAttribute('aria-pressed','false');
+  on(view,'pointerdown',e=>{if(e.button!==0||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,rx,ry};view.setPointerCapture(e.pointerId);});
+  on(view,'pointermove',e=>{if(drag?.id!==e.pointerId)return;ry=drag.ry+(e.clientX-drag.x)*.64;rx=Math.max(-38,Math.min(39,drag.rx-(e.clientY-drag.y)*.44));pose();});
+  for(const key of ['pointerup','pointercancel','lostpointercapture'])on(view,key,e=>{if(drag?.id===e.pointerId)drag=null;});
+  on(view,'keydown',e=>{const d={ArrowLeft:[0,-12],ArrowRight:[0,12],ArrowUp:[-7,0],ArrowDown:[7,0]}[e.key];if(!d)return;e.preventDefault();rx=Math.max(-38,Math.min(39,rx+d[0]));ry+=d[1];pose();});
+  mount.replaceChildren(style,view,tools,note);dispose=()=>controller.abort();
+ };
  toggle.onclick=async()=>{
   if(!mount.hidden){hide();return;}
   const id=++serial;mount.hidden=false;mount.textContent='Loading the 3D book…';toggle.textContent='Close 3D view';toggle.setAttribute('aria-expanded','true');
