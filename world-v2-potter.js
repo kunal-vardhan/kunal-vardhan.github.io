@@ -62,7 +62,7 @@
   } else if (body.classList.contains('page-about')) {
     setHeroCopy(
       pageHero,
-      'I write and plan content for B2B SaaS teams.',
+      'I’m Kunal, a content marketing specialist and SEO strategist.',
       "My background is in biotechnology. Learning to read technical material and explain it clearly still helps me, whether I’m working on APIs, logistics software, or digital adoption."
     );
     addNote(pageHero, 'Harry Potter has been rewatched 50+ times. That explains some things.');
