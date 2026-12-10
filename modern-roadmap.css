@@ -1,0 +1,200 @@
+/* The roadmap uses its own scoped tokens so nearby sections stay unchanged. */
+[data-roadmap] {
+  --road-ink: #191b1b;
+  --road-field: #e9ece7;
+  --road-paper: #fcfdf9;
+  --road-border: #aab2a8;
+  --road-accent: #dcf36a;
+  --road-muted: #485149;
+  --road-line: #79847b;
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding: clamp(15px, 3vw, 28px);
+  border: 1px solid #c1c9bf;
+  border-radius: 16px;
+  background: #f5f6f4;
+  color: var(--road-ink);
+}
+[data-roadmap] [hidden] { display: none !important; }
+[data-roadmap] .process-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 42px);
+  align-items: start;
+  position: relative;
+  isolation: isolate;
+  min-height: 162px;
+  padding: 24px clamp(12px, 2.5vw, 25px);
+  border: 1px solid #c6cdc3;
+  border-radius: 10px;
+  background-color: var(--road-field);
+  background-image: radial-gradient(circle, #8b97889c .65px, transparent .75px);
+  background-size: 14px 14px;
+}
+[data-roadmap] .roadmap-wiring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+[data-roadmap] .roadmap-wiring path {
+  fill: none;
+  stroke: var(--road-line);
+  stroke-width: 1.5;
+  stroke-dasharray: .085 .065;
+  stroke-linecap: round;
+  transition: stroke .2s ease, stroke-width .2s ease;
+}
+[data-roadmap] .roadmap-wiring .is-completed {
+  stroke: #475635;
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+}
+[data-roadmap] .process-tabs button[data-tab] {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "glyph ordinal" "glyph label";
+  justify-items: start;
+  align-content: center;
+  align-items: center;
+  gap: 2px 9px;
+  position: relative;
+  z-index: 1;
+  min-height: 72px;
+  min-width: 0;
+  width: 100%;
+  padding: 11px 10px;
+  border: 1px solid #909a90;
+  border-radius: 8px;
+  color: var(--road-ink);
+  background: var(--road-paper);
+  box-shadow: 0 3px 0 #b6c0b5, 0 7px 10px #191b1b19;
+  text-align: start;
+  font-family: inherit;
+  cursor: pointer;
+  transform: translateY(var(--road-step-height, 0));
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+[data-roadmap] .process-tabs button:nth-of-type(2) { --road-step-height: 31px; }
+[data-roadmap] .process-tabs button:nth-of-type(3) { --road-step-height: 8px; }
+[data-roadmap] .process-tabs button:nth-of-type(4) { --road-step-height: 39px; }
+[data-roadmap] .process-tabs button[data-tab]:hover { border-color: var(--road-ink); box-shadow: 0 3px 0 #858f83, 0 7px 10px #191b1b2b; }
+[data-roadmap] .process-tabs button[data-tab][aria-expanded="true"] {
+  background: var(--road-accent);
+  border-color: var(--road-ink);
+  box-shadow: 0 4px 0 #9bab45, 0 8px 12px #191b1b30;
+}
+[data-roadmap] .process-tabs button[data-tab]:focus-visible {
+  outline: 2px solid var(--road-ink);
+  outline-offset: 4px;
+}
+[data-roadmap] .roadmap-label {
+  display: block;
+  grid-area: label;
+  font-size: clamp(.9rem, 1.5vw, 1.14rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.02em;
+}
+[data-roadmap] .roadmap-number {
+  display: block;
+  grid-area: ordinal;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: .035em;
+  color: #414a41;
+}
+[data-roadmap] .roadmap-glyph {
+  grid-area: glyph;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 36px;
+  border: 1px solid #b2bcb0;
+  border-radius: 5px;
+  background-color: #edf1e9;
+  box-shadow: inset 0 -2px 0 #d0d8cc;
+}
+[data-roadmap] button[aria-expanded="true"] .roadmap-glyph {
+  border-color: #697537;
+  background-color: #eff9b5;
+  box-shadow: inset 0 -2px 0 #b7c967;
+}
+[data-roadmap] .roadmap-glyph svg { width: 23px; height: 23px; }
+[data-roadmap] .roadmap-cue {
+  margin: -7px 1px 0;
+  color: var(--road-muted);
+  font-size: .875rem;
+  line-height: 1.3;
+}
+[data-roadmap] .process-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(210px, 1fr);
+  gap: clamp(14px, 3vw, 32px);
+  padding: clamp(14px, 2.6vw, 25px);
+  border: 1px solid #c6cdc3;
+  border-radius: 10px;
+  background: var(--road-paper);
+}
+[data-roadmap] .process-step .eyebrow {
+  color: var(--road-muted);
+  margin-bottom: 6px;
+}
+[data-roadmap] .process-step h3 {
+  color: var(--road-ink);
+  font-family: inherit;
+  font-size: clamp(1.23rem, 2vw, 1.78rem);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+[data-roadmap] .process-step p { margin: 0; }
+[data-roadmap] .process-step h3 + p { margin-top: 8px; }
+[data-roadmap] .process-output {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #c9d3ac;
+  border-left: 3px solid #7a8e31;
+  border-radius: 5px;
+  color: var(--road-ink);
+  background: #eef2e2;
+}
+[data-roadmap] .process-output strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+[data-roadmap] .process-output a {
+  display: inline-block;
+  margin-top: 7px;
+  color: #293c21;
+  text-underline-offset: 3px;
+}
+@media (max-width: 650px) {
+  [data-roadmap] .process-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+    gap: 20px clamp(10px, 3vw, 24px);
+    padding: 13px clamp(10px, 2.5vw, 20px);
+  }
+  [data-roadmap] .process-tabs button[data-tab] { --road-step-height: 0px; min-height: 60px; grid-template-columns: 29px minmax(0, 1fr); gap: 2px 5px; padding: 8px 6px; }
+  [data-roadmap] .roadmap-glyph { width: 27px; height: 28px; }
+  [data-roadmap] .roadmap-glyph svg { width: 18px; height: 18px; }
+  [data-roadmap] .process-step { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  [data-roadmap] .process-tabs button[data-tab] { grid-template-columns: 22px minmax(0, 1fr); }
+  [data-roadmap] .roadmap-glyph { width: 22px; height: 24px; }
+  [data-roadmap] .roadmap-glyph svg { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-roadmap] .roadmap-wiring path,
+  [data-roadmap] .process-tabs button[data-tab] { transition: none; }
+}

@@ -1,3 +1,4 @@
+@import url("/modern-foundation.css?v=1");
 @font-face{font-family:Newsreader;src:url('/fonts/newsreader-latin.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
 @font-face{font-family:'Source Sans 3';src:url('/fonts/source-sans-3-latin.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
 :root{--desk-paper:#f3f1ea;--desk-sheet:#fffcf6;--desk-ink:#222a2f;--desk-muted:#53636c;--desk-slate:#22313a;--desk-oxide:#87392e;--desk-brass:#c2a178;--desk-line:#d4cdc0;--desk-display:Newsreader,Georgia,serif;--desk-font:'Source Sans 3',system-ui,sans-serif}

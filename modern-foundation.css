@@ -1,0 +1,27 @@
+html:root{
+ --desk-paper:#f5f6f4;
+ --desk-sheet:#fdfdfb;
+ --desk-ink:#191b1b;
+ --desk-muted:#4a514f;
+ --desk-slate:#242b27;
+ --desk-oxide:#3e5827;
+ --desk-brass:#c7d290;
+ --desk-line:#d8dcd5;
+ --desk-display:"Source Sans 3",Arial,sans-serif;
+}
+html body{--world-walnut-2:#1c211e;--world-paper-2:#e8ebe6;--world-brass:#576741;--sage-dark:#2d431f}
+html body :is(.site-header,.desk-chapters){background-color:#f5f6f4;border-color:#d8dcd5}
+html body :is(.page-hero,.seq-hero) h1{letter-spacing:-.048em;font-weight:690;line-height:.99}
+html body :is(.section-head h2,.section h2){letter-spacing:-.036em;line-height:1.04}
+html body :is(.work-card,.visual-work-card,.case-hub-card,.seq-card,.about-magic-card){border-color:#d6dcd3}
+html body :is(.section-soft,.saas-paper){background-color:#ebeee8}
+html body:not(.seq-home) :is(.btn-primary,.nav-cta){background:#283329;color:#fcfff5;border-color:#283329}
+html body:not(.seq-home) :is(.btn-primary,.nav-cta):hover{background:#39483b}
+html body .chapter-chip{border-color:#cad1c6}
+@media(prefers-reduced-motion:no-preference){
+ html body :is(.case-hub-card,.seq-card,.about-magic-card){transition:box-shadow .24s,background-color .24s,transform .24s}
+ html body :is(.case-hub-card,.seq-card,.about-magic-card):is(:hover,:focus-within){transform:translateY(-3px);box-shadow:0 12px 25px #1726190c}
+}
+
+html body .site-header .site-nav a.nav-cta{background:#283329;color:#fcfff5;border:1px solid #283329;border-radius:5px}
+html body .site-header .site-nav a.nav-cta:is(:hover,:focus-visible){background:#39483b;color:#fcfff5}
