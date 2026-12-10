@@ -3,7 +3,7 @@
  if(!group)return;
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
  const gap=12;
- let width=0,offset=0,velocity=-18,impulse=0,last=0,lastY=scrollY,raf=0,visible=true,hovering=false,focused=false;
+ let width=0,offset=0,velocity=-28,impulse=0,last=0,lastY=scrollY,raf=0,visible=true,hovering=false,focused=false;
  const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;last=0;};
  const widthOfGroup=()=>group.getBoundingClientRect().width+gap;
  const wrap=()=>{if(width>0){offset%=width;if(offset>0)offset-=width;}};
@@ -26,13 +26,13 @@
    if(!visible||focused||motion.matches)return;
    const dt=last?Math.min(.05,(now-last)/1000):0;
    last=now;impulse*=Math.exp(-4.2*dt);
-   const target=(hovering?-1.5:-18)+impulse;
+   const target=(hovering?-1.5:-28)+impulse;
    velocity+=(target-velocity)*Math.min(1,6*dt);
    offset+=velocity*dt;wrap();paint();start();
  }
  function setMotion(){
    strip.classList.toggle('is-moving',!motion.matches);
-   stop();impulse=0;velocity=-18;track.style.transform='';layout();start();
+   stop();impulse=0;velocity=-28;track.style.transform='';layout();start();
  }
  addEventListener('scroll',()=>{
    const y=scrollY,delta=y-lastY;lastY=y;
@@ -52,7 +52,7 @@
  });
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting;lastY=scrollY;
-   if(visible)start();else{stop();impulse=0;velocity=-18;}
+   if(visible)start();else{stop();impulse=0;velocity=-28;}
  }).observe(strip);
  motion.addEventListener('change',setMotion);
  setMotion();
