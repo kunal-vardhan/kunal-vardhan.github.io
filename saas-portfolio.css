@@ -1,0 +1,53 @@
+:root{--saas-cream:#f4efe5;--saas-paper:#faf7ef;--saas-ink:#2d241f;--saas-muted:#4e5d54;--saas-green:#2f5147;--saas-line:#d4cbb9}
+.saas-page{background:var(--saas-cream);color:var(--saas-ink);font:1rem/1.65 Inter,system-ui,sans-serif}
+.saas-page p{max-width:68ch}
+.saas-page .eyebrow{color:var(--saas-muted);letter-spacing:.09em;font-size:.75rem}
+.saas-page .container{width:min(1090px,calc(100% - 44px))}
+.saas-page .section{padding:clamp(38px,6vw,78px) 0}
+.saas-page h1{max-width:19ch;line-height:1.04;font-size:clamp(2.28rem,5.2vw,4.65rem);margin:0 0 19px}
+.saas-page h2,.saas-conversion h2{font-size:clamp(1.75rem,3vw,2.65rem);line-height:1.14;margin:0 0 14px}
+.saas-page h3{font-size:1.27rem;line-height:1.2;margin:0 0 8px}
+.saas-hero{padding:clamp(42px,7vw,90px) 0;border-bottom:1px solid var(--saas-line)}
+.saas-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.43fr);align-items:center;gap:clamp(20px,6vw,90px)}
+.saas-portrait{margin:0;background:#e9d8b8;border:1px solid #b99a72;padding:10px}
+.saas-portrait img{width:100%;height:auto;display:block}
+.saas-portrait figcaption{font-size:.77rem;color:var(--saas-muted);margin:7px 5px 1px}
+.saas-lead{max-width:62ch!important;font-size:clamp(1.03rem,1.7vw,1.2rem);line-height:1.56}
+.saas-context{color:var(--saas-muted);margin:15px 0 0;font-size:.92rem}
+.saas-actions{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;margin-top:18px}
+.saas-page .btn,.saas-conversion .btn,.saas-planner .btn,#priority-clear{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;font-size:.92rem;line-height:1.3;text-align:center;border:1px solid var(--saas-green);border-radius:4px;cursor:pointer}
+.saas-page .btn-primary,.saas-conversion .btn-primary,.saas-planner .btn-primary{color:white!important;background:var(--saas-green)!important}
+.saas-page .btn-secondary,#priority-clear{color:var(--saas-green)!important;background:transparent!important}
+.saas-page :is(a,button):focus-visible,.saas-conversion a:focus-visible,.saas-planner :is(button,input,select):focus-visible{outline:3px solid #667b70;outline-offset:4px}
+.saas-page .text-link,.saas-paper .text-link{color:var(--saas-green);text-decoration:underline;text-underline-offset:.22em}
+.saas-paper{background:var(--saas-paper);color:var(--saas-ink)}
+.saas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:17px}
+.saas-card{padding:clamp(16px,2.2vw,25px);border:1px solid var(--saas-line);background:var(--saas-paper)}
+.saas-card p:not(.eyebrow){font-size:.99rem;line-height:1.55;margin:0 0 12px}
+.saas-proof{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1fr);gap:18px 30px;align-items:center;padding:20px 0 0}
+.saas-proof strong{font:600 clamp(2rem,4vw,3.3rem)/1.08 "Playfair Display",Georgia,serif}
+.saas-proof p{margin:.4em 0;color:var(--saas-muted)}
+.saas-conversion{padding:clamp(36px,6vw,66px) 0;background:#e9e6da;color:var(--saas-ink);border-block:1px solid var(--saas-line)}
+.saas-conversion p{max-width:63ch;font-size:1rem;color:var(--saas-muted);margin:0 0 15px}
+.saas-page .review-card{max-width:660px}
+.saas-deliverables{padding-left:1.3rem;max-width:74ch}
+.saas-deliverables li{padding-bottom:7px}
+.saas-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;max-width:760px;margin:16px 0;padding:16px;border:1px solid var(--saas-line);background:var(--saas-paper);color:var(--saas-ink)}
+.saas-evidence dt{font-weight:700;color:var(--saas-green)}
+.saas-evidence dd{margin:2px 0 0;font-size:.95rem;line-height:1.5}
+.saas-planner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+.saas-planner label{display:flex;flex-direction:column;font-weight:600;gap:4px}
+.saas-planner input,.saas-planner select{width:100%;height:44px;padding:6px 9px;background:white;color:var(--saas-ink);border:1px solid #767e73;border-radius:3px;font:inherit}
+.saas-planner button{justify-self:start}
+.saas-priority{max-width:760px;padding-left:1.5rem}
+.saas-priority li{padding:8px 0;border-bottom:1px solid var(--saas-line)}
+.saas-priority p{margin:2px 0}
+#priority-clear[hidden]{display:none}
+#priority-status:empty,#priority-results:empty{display:none}
+.saas-page section[id],#strategy-decision,#refresh-planner,.selected-sample[id],#contact{scroll-margin-top:85px}
+body.world-v2 .case-prose p:not(.eyebrow),body.world-v2 .selected-sample p:not(.eyebrow){font-size:1rem;line-height:1.6}
+body.world-v2 :is(.page-hero,.case-page-hero) .container>p:not(.eyebrow):not(.world-hp-note){max-width:66ch}
+body.world-v2 :is(.saas-paper,.saas-conversion) .eyebrow{color:var(--saas-muted)}
+@media(max-width:760px){.saas-grid,.saas-proof,.saas-hero-grid{grid-template-columns:1fr}.saas-portrait{max-width:245px}.saas-page .container{width:min(1090px,calc(100% - 32px))}.saas-page .site-nav a{min-height:40px}.saas-page .site-nav a.nav-cta{display:inline-flex;align-items:center}}
+@media(max-width:550px){.saas-evidence,.saas-planner{grid-template-columns:1fr}.saas-hero .saas-actions{align-items:stretch;flex-direction:column}.saas-hero .saas-actions .text-link{align-self:flex-start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

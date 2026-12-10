@@ -44,33 +44,29 @@
   } else if (body.classList.contains('page-strategy')) {
     setHeroCopy(
       pageHero,
-      "I don't start with a content calendar.",
+      "How I decide what content to publish next",
       'First I need to understand the product, the buyer, the questions they ask, what already exists, what competitors cover, and what the business actually needs. Then I plan what to create, refresh, or connect.'
     );
-    addNote(pageHero, 'No Time-Turner. Research first, calendar later.');
   } else if (body.classList.contains('page-work')) {
     setHeroCopy(
       pageHero,
-      "A library of things I've written and helped build.",
+      'Selected B2B SaaS writing and strategy',
       'Start with three selected samples or browse the full collection by format. You can read the published pages or look through the original layouts in the previews.'
     );
-    addNote(pageHero, "Restricted Section. Except you're allowed to open everything.");
   } else if (body.classList.contains('page-cases')) {
     setHeroCopy(
       pageHero,
-      'Four projects. The work, the results, and the proof.',
+      'B2B SaaS case studies',
       'Each case study shows the problem, my role, what I created, how I approached it, and the results I can still support with evidence.'
     );
-    addNote(pageHero, 'Revelio works. The proof is already on the page.');
   } else if (body.classList.contains('page-about')) {
     setHeroCopy(
       pageHero,
-      'I started in biotechnology. I ended up writing about software.',
-      "I've spent 5 years writing, researching, editing, planning content, and reviewing performance. Most of my recent work is in B2B SaaS and other products that take a little more explaining."
+      'I write and plan content for B2B SaaS teams.',
+      "My background is in biotechnology. Learning to read technical material and explain it clearly still helps me, whether I’m working on APIs, logistics software, or digital adoption."
     );
     addNote(pageHero, 'Harry Potter has been rewatched 50+ times. That explains some things.');
   } else if (body.classList.contains('page-case')) {
-    addNote(pageHero, 'Evidence first. Enchantment second.');
   }
 
   const footer = document.querySelector('.site-footer .footer-wrap');
