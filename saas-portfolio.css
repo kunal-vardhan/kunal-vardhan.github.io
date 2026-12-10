@@ -61,22 +61,20 @@ body.world-v2 :is(.hero-actions,.contact-actions,.cta-band) .btn-primary,body.wo
 .saas-process{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
 .saas-process li{border-top:1px solid var(--saas-line);padding-top:14px}
 .saas-process p{margin:0;color:var(--saas-muted)}
-.brand-ribbon{padding:21px 0 24px;border-bottom:1px solid var(--saas-line);background:var(--saas-paper)}
+
+.brand-ribbon{position:relative;padding:21px 0 24px;border-bottom:1px solid var(--saas-line);background:var(--saas-paper)}
 .brand-ribbon-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin-bottom:12px}
 .brand-ribbon-head h2{margin:0;font:700 .83rem/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--saas-muted)}
-.brand-ribbon-head a,.brand-ribbon button{font-size:.83rem}
-.brand-ribbon-control{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
-.brand-ribbon button{cursor:pointer;padding:7px 10px;border:1px solid var(--saas-line);border-radius:4px;color:var(--saas-green);background:transparent}
-.brand-ribbon button[hidden]{display:none}
-.brand-window{overflow:auto;padding:2px 0 5px;scrollbar-width:thin}
+.brand-ribbon-head a{font-size:.83rem}
+.brand-window{width:100%;overflow:auto;padding:2px 0 5px;scrollbar-width:thin;direction:ltr}
+.brand-window:focus-visible{outline:2px solid var(--saas-green);outline-offset:-2px}
 .brand-track,.brand-row{display:flex;gap:12px;width:max-content}
 .brand-row{list-style:none;margin:0;padding:0}
-.brand-row[aria-hidden="true"]{display:none}
-.brand-window.is-moving{overflow:hidden}
-.brand-window.is-moving .brand-row[aria-hidden="true"]{display:flex}
-.brand-window.is-moving .brand-track{animation:brand-drift 42s linear infinite}
-@media(hover:hover){.brand-window.is-moving:hover .brand-track{animation-play-state:paused}}
-@keyframes brand-drift{to{transform:translateX(calc(-50% - 6px))}}
+.brand-window.is-moving{overflow:hidden;mask-image:linear-gradient(to right,transparent,black 22px,black calc(100% - 22px),transparent)}
+.brand-window.is-moving:focus-visible{mask-image:none}
+.brand-window.is-moving .brand-track{will-change:transform}
+.brand-chip-name span{color:var(--saas-ink);font:600 .85rem/1.2 Inter,system-ui,sans-serif;text-align:center;padding:0 7px}
+.brand-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .brand-chip{display:grid;place-items:center;width:142px;height:61px;border:1px solid var(--saas-line);border-radius:5px;background:#fff}
 .brand-chip img{display:block;width:116px;height:35px;object-fit:contain}
 .brand-chip.is-dark{background:#24322f}
@@ -84,6 +82,12 @@ body.world-v2 :is(.hero-actions,.contact-actions,.cta-band) .btn-primary,body.wo
 .full-brand-wall .brand-mark.has-logo{background:#fff;display:grid;place-items:center}
 .full-brand-wall .brand-mark.has-logo.is-dark{background:#24322f}
 @media(max-width:760px){.saas-process{grid-template-columns:1fr;gap:10px}.offer-card{min-height:0}}
-@media(prefers-reduced-motion:reduce){.brand-window.is-moving .brand-track{animation:none}.brand-window.is-moving{overflow:auto}.brand-window .brand-row[aria-hidden="true"]{display:none!important}}
 
-.brand-window.is-paused .brand-track{animation-play-state:paused}
+
+
+
+/* The gallery stylesheet hides legacy brand images; the sourced logos must be visible. */
+body.page-about .full-brand-wall .brand-mark.has-logo img{display:block!important;width:min(132px,100%);height:40px;object-fit:contain}
+body.page-about .full-brand-wall .brand-mark.has-logo{background:#fff;min-height:72px}
+body.page-about .full-brand-wall .brand-mark.has-logo.is-dark,body.page-about .full-brand-wall .brand-mark.has-logo.is-dark:hover{background:#24322f}
+@media(prefers-reduced-motion:reduce){.brand-window.is-moving{overflow:auto;mask-image:none}.brand-window .brand-row[aria-hidden="true"]{display:none}}
