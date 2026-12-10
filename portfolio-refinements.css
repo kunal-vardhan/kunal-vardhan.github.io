@@ -1,0 +1,36 @@
+.seq-home .saas-portrait{padding:0;max-width:420px;border:0;background:transparent}
+.seq-home .saas-portrait img{border-radius:48% 48% 4px 4px;box-shadow:0 12px 40px #46382b23}
+.seq-home .service-intro{border-bottom:1px solid var(--saas-line)}
+.seq-home .service-teaser{display:flex;justify-content:space-between;gap:1.5rem;align-items:end}
+.service-teaser p:not(.eyebrow){max-width:49ch;margin-bottom:0}.service-teaser .btn{flex:none}
+.process-widget{margin-top:25px;border:1px solid var(--saas-line);background:var(--saas-paper);border-radius:12px;overflow:hidden}
+.process-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#eae4d8;border-bottom:1px solid var(--saas-line)}
+.process-tabs[hidden],.process-step[hidden]{display:none}
+.process-tabs button{font:600 .9rem Inter,system-ui,sans-serif;color:#233a31;background:none;cursor:pointer;border:0;border-bottom:3px solid transparent;min-height:60px;padding:8px}
+.process-tabs button[aria-selected=true]{background:#fcf8ef;border-bottom-color:#25463a}
+.process-tabs button span{display:inline-block;margin-right:.25rem;color:#55665d;font-size:.76rem}
+.process-step{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(14px,4vw,48px);padding:clamp(20px,4vw,42px)}
+.process-step h3{font-size:clamp(1.45rem,3vw,2.2rem);margin:.25rem 0 .6rem}.process-step p:last-child{margin-bottom:0}
+.process-output{align-self:center;background:#e7eee7;border-left:3px solid #4f6c5d;border-radius:0 8px 8px 0;padding:17px}
+.process-output p{margin-top:5px}
+.proof-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.3rem}
+.proof-gallery figure{margin:0;background:#fff;border:1px solid var(--saas-line);overflow:hidden;border-radius:8px}
+.proof-gallery img{width:100%;height:auto;display:block}.proof-gallery figcaption{padding:10px 12px;display:flex;justify-content:space-between;gap:12px}
+.calendar-app{margin:0;background:#fff;color:#192a23;font:14px/1.4 system-ui,sans-serif}
+.calendar-app *{box-sizing:border-box}.calendar-app main>header{background:#25493a;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calendar-app h1{font-size:1.25rem;margin:0}.calendar-app header p{margin:0;color:#deeee5}.calendar-app header a{color:#fff}
+.calendar-tabs{display:flex;flex-wrap:wrap;gap:4px;background:#edf2ef;padding:6px 10px}
+.calendar-tabs button{border:1px solid transparent;background:none;color:#28493a;border-radius:5px;padding:7px 10px;font:inherit;min-height:44px;cursor:pointer}
+.calendar-tabs button[aria-selected=true]{background:#fff;border-color:#839d8d;font-weight:700}
+.calendar-tools,.cell-bar{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #d2ded6;flex-wrap:wrap}
+.calendar-tabs[hidden],.calendar-tools[hidden],.cell-bar[hidden],.calendar-sheet[hidden],.calendar-sheet tr[hidden]{display:none}
+.calendar-tools input{padding:7px;max-width:100%;box-sizing:border-box;border:1px solid #879d8f;border-radius:4px;font:inherit;margin-left:4px}
+.cell-bar{align-items:start;min-height:38px;background:#f7faf8}.cell-bar b{min-width:3ch}.cell-bar output{flex:1;overflow-wrap:anywhere;max-height:6em;overflow:auto}
+.calendar-sheet h2{font-size:1rem;margin:10px 12px}.sheet-scroll{height:min(64vh,530px);overflow:auto}.calendar-sheet table{border-spacing:0;min-width:100%;text-align:left;font-size:.86rem}
+.calendar-sheet th,.calendar-sheet td{padding:0;min-width:150px;border-right:1px solid #d5e0d8;border-bottom:1px solid #d5e0d8;vertical-align:top}
+.calendar-sheet thead{position:sticky;top:0;z-index:2;background:#e5eee8}.calendar-sheet th{padding:6px 8px}.calendar-sheet .letters td{text-align:center;color:#455d50}
+.calendar-sheet th:first-child,.calendar-sheet .letters td:first-child{position:sticky;left:0;background:#e5eee8;min-width:46px}
+.calendar-sheet td button{color:inherit;cursor:pointer;width:100%;font:inherit;border:0;background:none;text-align:left;padding:7px 9px;min-height:38px}
+.calendar-sheet td button:hover,.calendar-sheet td button.is-current{background:#def1e4}
+.calendar-app :focus-visible,.process-widget :focus-visible{outline:2px solid #27624c;outline-offset:-3px}
+@media(max-width:680px){.seq-home .service-teaser{align-items:start;flex-direction:column}.process-step,.proof-gallery{grid-template-columns:1fr}.process-tabs button span{display:block;margin:auto}.process-tabs button{font-size:.77rem}.calendar-tools input{margin-left:0}}
