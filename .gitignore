@@ -1,0 +1,4 @@
+node_modules/
+.openai/
+.preview/
+world-source/build-meta.json
