@@ -1,29 +1,16 @@
-# Words in Space: first section
+# Words in Space
 
-The first stage replaces the homepage hero with a React Three Fiber scene. All existing content after the hero and all original link destinations remain intact. The separate work library keeps its existing hover previews.
+The homepage follows a single camera path through the introduction, about, skills, services, work, results and contact. The original site pages remain at their existing URLs. The main copy, sample links, brand logos, testimonials and project email are in index.html.
 
-## Build
+## Build and check
 
-Run `npm ci` then `npm run build` from this directory. Generated assets in `../world-assets` are checked in because GitHub Pages serves the repository root. Only the small entry script loads immediately; the Three.js scene is imported after WebGL2 capability detection. Fonts and the book texture are self-hosted. The Gentilis font is subset to basic Latin and retains its upstream license.
+From world-source, run `npm ci`, `npm run build` and `node verify.mjs`. The preservation checks use the pre-redesign commit 76864a2, which must be present in the local history. GitHub Pages serves the root directly, so commit the generated world-assets files and their license notices with changes to the source. The production build subsets Three.js's Gentilis font to basic Latin.
 
-Run `node verify.mjs` for the stage-one preservation, camera-path, metrics, and font-geometry checks.
+- entry.jsx connects the GSAP ticker to Lenis, native scroll positions, semantic navigation, dialogs, reduced motion and the roughly 25-second sample preview.
+- journey.mjs defines the Catmull–Rom path, camera orientation, glyph transforms and section geometry. Camera and presentation layers use the same normalized progress.
+- scene-model.mjs projects the background, route and keyword network, and supplies page textures and positions. It draws the alternate canvas presentation on devices without WebGL2.
+- world.jsx loads on WebGL2 devices. React Three Fiber draws the beveled letters, paper meshes, instanced lights, rings, screenshot textures and email button. Desktop textures are assembled from the existing screenshot tiles on approach to the wall. Smaller screens use horizontally scrollable HTML cards. Reduced motion switches to discrete views. The underlying HTML remains available if rendering cannot start.
 
-## Implemented
+## Manual checks
 
-- A CatmullRomCurve3 camera route, driven by Lenis scroll and a GSAP easing function.
-- Individually extruded serif letters that assemble and disperse around the camera's passage.
-- Instanced floating pages, a small book prop, sparse dust, a route line, lighting, fog, soft shadows and subtle desktop postprocessing.
-- Stationary semantic HTML introduction and links.
-- Five years of experience and 70+ brands. No separate client count.
-- Reduced-motion preference and a visible motion toggle; fewer objects and capped resolution on mobile/weak devices; rendering pauses outside the stage.
-- Readable HTML fallback when WebGL2, the scene, or the graphics context fails.
-
-## Validation limits
-
-The available preview browser reports WebGL2 unavailable. Its fallback, content and navigation were visually checked. Production build, preservation checks, camera continuity and real font geometry were verified. The animated view, hover light, reduced-motion rendering and frame rate still need a GPU-enabled browser check. Do not claim 60 fps or a completed full-world acceptance test.
-
-## Next stages
-
-This is the first section, not the completed rebuild. Extend the same world and curve through About, Skills, Services, Work, Results and Contact one section at a time. Work cards must use full-page screenshot textures with eased texture-offset movement over about 25 seconds. Retain every logo and testimonial; keep the existing content and URLs. Final acceptance includes the whole-world hero-removal test.
-
-Append `?hero=off` to omit both the name sculpture and book while retaining the page field, route line, lighting, dust and camera movement. This is a diagnostic mode for the ongoing build, not evidence that the final seven-section test has passed.
+Serve the repository root. Follow the journey with a wheel, touch, keyboard and the section controls. Append `?hero=off` to omit the hero letters while retaining the rest of the world. Hover each work sample, move away, and check the easing, return to the top and original destination. Check each dialog, the motion toggle, a narrow viewport, WebGL context loss and a hardware-accelerated desktop profile before release. The Node checks cover content, geometry and the path. They do not measure frame rates.
