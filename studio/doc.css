@@ -1,0 +1,108 @@
+@font-face {
+  font-family: Studio;
+  src: url(sans.woff2);
+  font-weight: 100 1000;
+}
+html:root {
+  --green: #194bf5;
+  --text: #0c1531;
+  --head: #edf2ff;
+  --grid: #d5dded;
+  --muted: #47536d;
+}
+html:not(.embed) body {
+  display: block;
+  min-height: 100vh;
+  height: auto;
+  overflow: auto;
+  background: #f6f8ff;
+  padding: 0 0 30px;
+}
+.doc-nav {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 6%;
+  border-bottom: 1px solid #d2dcef;
+  background: white;
+  margin: 0 0 32px;
+  gap: 16px;
+}
+.doc-nav a {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  letter-spacing: -0.03em;
+  font:
+    600 16px Studio,
+    Arial;
+  color: #101d41;
+  text-decoration: none;
+}
+.embed .doc-nav {
+  display: none;
+}
+html:not(.embed) body > img {
+  width: min(90%, 980px);
+  margin: auto;
+  box-shadow: 0 6px 30px #13235114;
+}
+body.calendar-app,
+.calendar-app button {
+  font-family: Studio, Arial, sans-serif;
+}
+.calendar-app header,
+.calendar-app .calendar-tabs button[aria-selected="true"],
+.calendar-app .calendar-tabs button.active {
+  background: #1643cc;
+  color: white;
+}
+.calendar-app main {
+  max-width: 1350px;
+  margin: auto;
+}
+.calendar-app th {
+  background: #e9f0ff;
+  color: #101d41;
+}
+.calendar-app .cell-bar {
+  background: white;
+  color: #13214a;
+}
+
+.calendar-app main > header,
+.excel-app .topbar {
+  background: #15326e;
+  color: white;
+}
+.calendar-app main > header p {
+  color: #e1eaff;
+}
+.calendar-app .calendar-tabs,
+.calendar-app .sheet-scroll thead tr:first-child th,
+.excel-app .ribbon {
+  background: #eaf0ff;
+}
+.calendar-app button,
+.calendar-app input,
+.excel-app .ribbon b {
+  color: #15326e;
+}
+.calendar-app .cell-bar b,
+.calendar-app .sheet-scroll th {
+  color: #15326e;
+}
+.calendar-app table .is-current {
+  background: #eaf2ff;
+  outline: 2px solid #184cf5;
+}
+.doc-nav a img {
+  margin: 0;
+  width: 30px;
+  height: auto;
+}
+.excel-app .tab.active {
+  color: #1643cc;
+  border-color: #1643cc;
+}

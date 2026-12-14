@@ -1,0 +1,2 @@
+# Preserve upstream GLSL whitespace embedded in generated Three.js bundles.
+world-assets/*.js -whitespace linguist-generated=true
