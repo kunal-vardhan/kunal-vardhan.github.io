@@ -126,3 +126,9 @@ for (const path of pages) {
 assert.deepEqual(origins, siteMap);
 assert.equal(origins.size,19);
 console.log(origins.size,'canonical pages checked against the sitemap, JSON-LD and social metadata.');
+
+// Canvas is mounted only on capable devices. Its wrapper can opt back into
+// hit testing via inline styles even when the parent ignores pointer events.
+assert.match(source, /<div id="space"[^>]*\binert\b[^>]*><div id="solid"><\/div><\/div>/);
+assert.match(read('studio/portfolio.css'), /#space,\s*#space \*\s*\{[^}]*pointer-events:\s*none\s*!important/);
+console.log('Decorative canvas and wrapper cannot intercept homepage controls.');
