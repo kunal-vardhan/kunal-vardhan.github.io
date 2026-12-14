@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     };
   };
-  const hover=state=>state.hovering&&!state.manual&&!document.hidden&&!motion.matches&&pointer.matches;
+  const hover=state=>!document.documentElement.classList.contains('calm')&&state.hovering&&!state.manual&&!document.hidden&&!motion.matches&&pointer.matches;
 
   const forward=state=>{
     if(!hover(state)||state.animation)return;
@@ -71,11 +71,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     const end=Math.max(0,frame.scrollHeight-frame.clientHeight);
     if(end-frame.scrollTop<1)return;
     if(!state.prefetch)prefetchNearby(state);
-    play(state,end,(end-frame.scrollTop)*1000/speed,'linear','forward');
+    play(state,end,25000*(end-frame.scrollTop)/end,'linear','forward');
   };
 
   const rewind=state=>{
-    if(motion.matches||!pointer.matches||document.hidden)return;
+    if(document.documentElement.classList.contains("calm")||motion.matches||!pointer.matches||document.hidden)return;
     const n=state.frame.scrollTop;
     if(n<1)return;
     const duration=Math.min(1550,Math.max(570,450+Math.sqrt(n)*20));
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const hint=document.createElement('span');
       hint.className='work-preview-hint';
       hint.setAttribute('aria-hidden','true');
-      hint.textContent='hover to preview ↓';
+      hint.textContent='Hover to scroll';
       shell.append(hint);
     }
     const track=document.createElement('div');
@@ -144,6 +144,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
   window.addEventListener('resize',suspend,{passive:true});
+  window.addEventListener('studio-motion',suspend);
   motion.addEventListener?.('change',suspend);
   pointer.addEventListener?.('change',suspend);
 });

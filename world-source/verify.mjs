@@ -1,115 +1,75 @@
-import assert from "node:assert/strict";
-import { readFile, access } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
-import { FontLoader, TextGeometry } from "three-stdlib";
-import {
-  at,
-  path,
-  cameraAt,
-  configurePath,
-  hoops,
-  typography,
-  letterPose,
-  progress,
-  project,
-  cardGeometry,
-} from "./journey.mjs";
-const source = await readFile("../index.html", "utf8");
-const previous = execFileSync("git", ["show", "76864a2:index.html"], {
-  encoding: "utf8",
-});
-const links = (s) =>
-  new Set(Array.from(s.matchAll(/<a\b[^>]*href="([^"]+)"/g), (m) => m[1]));
-const current = links(source);
-for (const href of links(previous))
-  assert.ok(current.has(href), "Missing link " + href);
-const images = (s) =>
-  new Set(Array.from(s.matchAll(/<img\b[^>]*src="([^"]+)"/g), (m) => m[1]));
-for (const img of images(previous))
-  assert.ok(images(source).has(img), "Missing image " + img);
-for (let local of source.matchAll(/(?:src|href)="(\/[^"#?]+)/g))
-  await access(".." + decodeURI(local[1]));
-assert.equal((source.match(/class="stop"/g) || []).length, 7);
-assert.equal((source.match(/class="sample"/g) || []).length, 3);
-assert.equal((source.match(/class="feedback-panel"/g) || []).length, 3);
+import assert from 'node:assert/strict';
+import {readFileSync, existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {FontLoader, TextGeometry} from 'three-stdlib';
+import {advance, cameraAt, progress, points} from './journey.mjs';
+
+const git = (...args) => execFileSync('git', args, {encoding:'utf8',cwd:'..'});
+const pages = git('ls-files','*.html').trim().split('\n');
+const read = file => readFileSync('../'+file, 'utf8');
+const source = read('index.html');
+const all = pages.map(read).join('\n');
+const attrs = (s, re) => new Set(Array.from(s.matchAll(re), m=>m[1].replaceAll('&amp;', '&')));
+const links = s => attrs(s, /<a\b[^>]*href="([^"]+)"/g);
+const images = s => attrs(s, /<img\b[^>]*src="([^"]+)"/g);
+const before = pages.map(p=>git('show','76864a2:'+p)).join('\n');
+const problems = [];
+for (const href of links(before)) {
+  if (!links(all).has(href)) problems.push('Missing link '+href);
+}
+for (const src of images(before)) {
+  if (!images(all).has(src) && !src.endsWith('logo-lockup.svg')) problems.push('Missing image '+src);
+}
+for (const p of pages) {
+  for (const src of attrs(read(p), /\b(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(src,'https://portfolio.test/'+p);
+    if (url.origin !== 'https://portfolio.test') continue;
+    let file = decodeURIComponent(url.pathname.slice(1));
+    if (!file || file.endsWith('/')) file+='index.html';
+    if (!existsSync('../'+file)) problems.push(p+' missing '+src);
+    else if (url.hash && file.endsWith('.html') && !read(file).includes('id="'+url.hash.slice(1)+'"'))
+      problems.push(p+' missing target '+src);
+  }
+}
+assert.deepEqual([...new Set(problems)],[]);
+assert.equal([...images(source)].filter(p=>p.includes('/brand-logos/')).length,22);
+assert.equal((source.match(/data-stage="/g)||[]).length,9);
+assert.equal((source.match(/class="sample"/g)||[]).length,3);
+assert.equal((source.match(/class="feedback-panel"/g)||[]).length,3);
 assert.match(source, /<strong>5<\/strong><span>years of experience/);
 assert.match(source, /<strong>70\+<\/strong>/);
 assert.doesNotMatch(source, /10\+ clients|4\.5 years/);
-console.log(
-  "Homepage checks passed for original links, images, counts and local references.",
-);
-const data = JSON.parse(
-  await readFile("../world-assets/gentilis-regular.json", "utf8"),
-);
-const font = new FontLoader().parse(data);
-const chars = new Set();
-assert.ok(path.isCatmullRomCurve3);
-for (const [w, h] of [
-  [1440, 900],
-  [1024, 768],
-  [390, 844],
-  [320, 700],
-  [812, 375],
-]) {
-  configurePath(w, h);
-  let last = at(0);
-  for (let k = 1; k <= 6000; k++) {
-    const t = progress(k / 1000),
-      cam = cameraAt(t, w, h);
-    assert.ok(cam.position.distanceTo(last) < 0.31, "Path jump");
-    assert.ok(cam.matrixWorld.elements.every(Number.isFinite));
-    last = cam.position;
-  }
-  for (const { p, r, name } of hoops(w, h)) {
-    let closest = Infinity;
-    for (let i = 0; i <= 1000; i++)
-      closest = Math.min(closest, p.distanceTo(at(3 + i / 1000)));
-    assert.ok(
-      closest < 0.85 * r,
-      name +
-        " clearance at " +
-        w +
-        " x " +
-        h +
-        " distance " +
-        closest +
-        " radius " +
-        r,
-    );
-  }
-  const letters = typography(w, h, data);
-  for (let section = 0; section <= 6; section++) {
-    const group = letters.filter((l) => l.i === section);
-    assert.ok(group.length);
-    for (let l of group) {
-      const { alpha, pos } = letterPose(l, section, 0);
-      const [x, y, , z] = project(cameraAt(section, w, h), pos, w, h);
-      assert.ok(
-        x > 0 && x < w && y > 0 && y < h && z > 0 && alpha === 1,
-        "Heading outside viewport",
-      );
-      chars.add(l.c);
-    }
-  }
-  let wall = cardGeometry(w, h);
-  assert.ok(wall[0].p.z > wall[1].p.z && wall[0].angle === -wall[2].angle);
+console.log(pages.length,'HTML documents checked,',links(before).size,'original link targets retained.');
+const font = new FontLoader().parse(JSON.parse(read('studio/type.json')));
+for (const m of source.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/g)) {
+  const text = m[1].replace(/<[^>]+>/g,'').replaceAll('&amp;','&');
+  for (const c of text) assert.ok(font.data.glyphs[c], c);
+  const geo = new TextGeometry(text,{font,size:1,height:0.043,curveSegments:14});
+  geo.computeBoundingBox();
+  assert.ok(geo.boundingBox.max.x>0 && geo.boundingBox.max.z>0);
+  geo.dispose();
 }
-for (const letter of chars) {
-  const geometry = new TextGeometry(letter, {
-    font,
-    size: 3,
-    height: 0.52,
-    bevelEnabled: true,
-    bevelThickness: 0.025,
-    bevelSize: 0.018,
-  });
-  geometry.computeBoundingBox();
-  assert.ok(geometry.attributes.position.count > 30);
-  assert.ok(geometry.boundingBox.max.z - geometry.boundingBox.min.z > 0.5);
-  geometry.dispose();
+const centres = points.map((_, i)=>i*800);
+for (const [i,pos] of points.entries()) {
+  assert.equal(progress(centres[i],centres),i);
+  assert.deepEqual(cameraAt(i,1440,900).position.toArray(),pos);
 }
-console.log(
-  "Passed all seven headings, " +
-    chars.size +
-    " extruded glyphs, five viewport paths, three ring crossings and card curvature.",
-);
+for(let t=0;t<=8;t+=0.01) {
+  assert.ok(cameraAt(t,1280,768).matrixWorld.elements.every(Number.isFinite));
+}
+for(const hz of [30,60,120]) {
+  const card = {offset:0,speed:0};
+  const step = (secs,hover,calm=false)=>{
+    for(let i=0;i<Math.round(secs*hz);i++) advance(card,1/hz,hover,calm);
+  };
+  step(12.5,true);
+  assert.ok(Math.abs(card.offset-.5)<.01);
+  step(12.8,true);
+  assert.equal(card.offset,1);
+  step(7,false);
+  assert.equal(card.offset,0);
+  step(2,true);
+  step(1,true,true);
+  assert.equal(card.offset,0);
+}
+console.log('Heading geometry, camera path, hover easing, rewind and reduced motion passed.');

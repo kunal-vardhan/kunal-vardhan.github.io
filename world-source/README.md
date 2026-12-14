@@ -1,16 +1,30 @@
-# Words in Space
+# Kunal Vardhan’s portfolio
 
-The homepage follows a single camera path through the introduction, about, skills, services, work, results and contact. The original site pages remain at their existing URLs. The main copy, sample links, brand logos, testimonials and project email are in index.html.
+Serve the repository root over HTTP. GitHub Pages uses the checked-in HTML, studio assets and world-assets modules. Run these commands in world-source to rebuild the homepage scene.
 
-## Build and check
+```sh
+npm ci
+npm run build
+node verify.mjs
+node check-scene.cjs
+```
 
-From world-source, run `npm ci`, `npm run build` and `node verify.mjs`. The preservation checks use the pre-redesign commit 76864a2, which must be present in the local history. GitHub Pages serves the root directly, so commit the generated world-assets files and their license notices with changes to the source. The production build subsets Three.js's Gentilis font to basic Latin.
+The link regression test uses the original portfolio at 76864a2 and needs that commit in the clone. The scene test uses synthetic measurements and mock textures. It does not measure GPU frame time. Check the hardware path in a WebGL2 browser, including the document headings at different zoom levels, keyboard focus on samples, and scrolling back through the work wall. Open /?hero=off to check other sections without the book.
 
-- entry.jsx connects the GSAP ticker to Lenis, native scroll positions, semantic navigation, dialogs, reduced motion and the roughly 25-second sample preview.
-- journey.mjs defines the Catmull–Rom path, camera orientation, glyph transforms and section geometry. Camera and presentation layers use the same normalized progress.
-- scene-model.mjs projects the background, route and keyword network, and supplies page textures and positions. It draws the alternate canvas presentation on devices without WebGL2.
-- world.jsx loads on WebGL2 devices. React Three Fiber draws the beveled letters, paper meshes, instanced lights, rings, screenshot textures and email button. Desktop textures are assembled from the existing screenshot tiles on approach to the wall. Smaller screens use horizontally scrollable HTML cards. Reduced motion switches to discrete views. The underlying HTML remains available if rendering cannot start.
+## Rendering
 
-## Manual checks
+HTML supplies the content and links. The shared studio styles and script handle page layouts, keyboard controls, parallax, examples, dialogs, menu, motion settings and responsive behavior. The full work page uses preview-glide.js. The artwork consists of transparent pre-rendered WebP layers shared across pages.
 
-Serve the repository root. Follow the journey with a wheel, touch, keyboard and the section controls. Append `?hero=off` to omit the hero letters while retaining the rest of the world. Hover each work sample, move away, and check the easing, return to the top and original destination. Check each dialog, the motion toggle, a narrow viewport, WebGL context loss and a hardware-accelerated desktop profile before release. The Node checks cover content, geometry and the path. They do not measure frame rates.
+On the homepage, GSAP ticks Lenis and the camera follows the nine document sections along a Catmull-Rom spline. On capable desktops, React Three Fiber draws extruded type, the work wall, sheets and beads into a transparent multisampled canvas. The work textures share their scroll position with the HTML fallback. Coarse pointers, limited hardware and unavailable WebGL use the lighter layout. The motion toggle and reduced-motion preference disable automatic motion.
+
+## Optional asset production
+
+Run from the repository root. The checked-in renders and outline data are sufficient for deployment. To produce an individual model, for example the book, use Blender with Cycles followed by Python with oidn, NumPy and Pillow. The two scripts exchange the RGBA render in /tmp. The type converter uses FontTools and Brotli.
+
+```sh
+blender -b -P world-source/studio.py -- book 1400 32
+python world-source/finish.py book
+python world-source/type.py
+```
+
+Font licenses are beside the fonts in studio. Keep the attached license files beside the generated JavaScript modules.
