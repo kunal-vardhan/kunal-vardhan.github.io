@@ -37,7 +37,7 @@ function mode() {
   if (!s.calm)
     lenis = new Lenis({
       duration: 0.94,
-      anchors: { offset: -80 },
+      anchors: { offset: 0 },
       stopInertiaOnNavigate: true,
       prevent: (node) => node.closest?.("dialog,.brand-window"),
     });
@@ -87,12 +87,12 @@ function update() {
   if (document.hidden || document.querySelector("dialog[open]")) return;
   lenis?.raf(now);
   const busy =
-    hot >= 0 ||
+    (hot >= 0 && (s.zoom < 0.999 || cards[hot].offset < 1)) ||
     cards.some(
       (c) => (c.offset > 0 && c.offset < 1) || (c.offset === 1 && hot < 0),
     ) ||
     Math.abs(s.x - tx) + Math.abs(s.y - ty) > 0.002 ||
-    s.zoom > 0.001;
+    (hot < 0 && s.zoom > 0.001);
   if (!dirty && (s.calm || !busy || dt < 0.014)) return;
   dirty = false;
   prev = now;
@@ -117,7 +117,7 @@ function update() {
 s.refresh = () => (dirty = true);
 update();
 gsap.ticker.add(update);
-if (!s.low && !navigator.connection?.saveData) {
+if (!s.low && !s.calm && !navigator.connection?.saveData) {
   const probe = document.createElement("canvas");
   const gl = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (gl) {

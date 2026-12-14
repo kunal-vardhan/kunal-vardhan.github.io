@@ -507,15 +507,12 @@
   addEventListener("studio-motion",schedule);
 })();
 
-// Only fixed action names and public page paths enter the event queue.
-// A draft stays in the dialog until the visitor chooses email or copy.
+// No enquiry details enter the aggregate activity counters.
 (() => {
-  const emit = (event, item) => {
-    (window.dataLayer ||= []).push({event, page: location.pathname, item});
-  };
+  const {emit,endpoint,live} = window.portfolioActivity || {emit:()=>{},live:false};
   if (location.pathname.match(/^\/case-studies\/(?!index).+\.html$/)) emit('case_study_view','article');
   for (const a of document.querySelectorAll('.visual-work-head a,.selected-sample a,.case-reading a,.sample')) {
-    a.addEventListener('click', () => emit('sample_open', a.pathname+a.hash));
+    a.addEventListener('click', () => emit('sample_open', a.closest('.visual-work-card')?.id || a.pathname+a.hash));
   }
   for (const card of document.querySelectorAll('.visual-work-card,.sample')) {
     let timer;
@@ -532,21 +529,28 @@
   dialog.id='project';
   dialog.setAttribute('aria-labelledby','project-title');
   dialog.setAttribute('data-lenis-prevent','');
-  dialog.innerHTML = '<button type="button" class="dismiss" aria-label="Close project draft">×</button>'+
+  dialog.innerHTML = '<button type="button" class="dismiss" aria-label="Close project enquiry">×</button>'+
     '<p class="eyebrow">Project enquiry</p><h2 id="project-title">Tell me where you’re stuck</h2>'+
-    '<p>Start a draft here. You’ll review and send it in your email app, or you can copy it into a message.</p>'+
+    (live ? '<p>I’ll use these details to reply to your enquiry.</p>' : '<p>You can copy your message or send it using your email app.</p>')+
+    '<form id="project-form">'+
+    (live ? '<label>Reply email<input type="email" name="reply" autocomplete="email" required maxlength="180" placeholder="you@company.com"></label><div hidden><label>Leave blank<input name="extra" type="text" tabindex="-1" autocomplete="off"></label></div>' : '')+
     '<label>What do you need?<select><option>Help deciding where to start</option><option>SaaS writing</option><option>SEO content strategy</option><option>A content audit</option><option>Technical SEO</option></select></label>'+
-    '<label>Website <span>(optional)</span><input type="text" inputmode="url" autocomplete="url" maxlength="180" placeholder="yourcompany.com"></label>'+
-    '<label>What would you like to improve?<textarea rows="3" maxlength="600" placeholder="We get traffic to our guides, but very few demo requests."></textarea></label>'+
-    '<div class="draft-actions"><a class="btn btn-primary" id="compose">Open email draft</a><button type="button" class="btn btn-secondary" id="copy-draft">Copy message</button></div>'+
-    '<div class="draft-actions"><button type="button" class="text-link" id="copy-email">Copy email address</button><a class="text-link" href="https://www.linkedin.com/in/kunal-vardhan">LinkedIn</a></div>'+
-    '<p class="draft-address">'+email+'</p><p role="status"></p>';
+    '<label>Website <span>(optional)</span><input type="text" name="site" inputmode="url" autocomplete="url" maxlength="180" placeholder="yourcompany.com"></label>'+
+    '<label>What would you like to improve?<textarea rows="3" required maxlength="600" placeholder="We get traffic to our guides, but very few demo requests."></textarea></label>'+
+    '<p role="status" aria-live="polite" tabindex="-1"></p>'+
+    '<div class="draft-actions">'+
+      (live ? '<button type="submit" class="btn btn-primary">Send enquiry</button>' : '')+
+      '<a class="btn '+(live?'btn-secondary':'btn-primary')+'" id="compose">Open email draft</a></div></form>'+
+    '<div class="draft-actions"><button type="button" class="text-link" id="copy-draft">Copy message</button><button type="button" class="text-link" id="copy-email">Copy email address</button><a class="text-link" href="https://www.linkedin.com/in/kunal-vardhan">LinkedIn</a></div>'+
+    '<p class="draft-address">'+email+'</p>';
   document.body.append(dialog);
   const find = s => dialog.querySelector(s);
-  const service = find('select'), website = find('input'), note = find('textarea'), status = find('[role=status]');
+  const service = find('select'), website = find('[name=site]'), note = find('textarea'), status = find('[role=status]');
   const kind = location.pathname.split('/')[2];
   service.selectedIndex = ['','content-marketing','content-strategy','content-audit','technical-seo'].indexOf(kind);
   if(service.selectedIndex < 0) service.selectedIndex=0;
+  const form = find('form'), submit = find('[type=submit]');
+  let requestId, sending=false, sent=false;
   function draft() {
     return ['Hi Kunal,','I’d like to discuss '+service.value.toLowerCase().replace('saas','SaaS').replace('seo','SEO')+'.',
       website.value.trim() && 'Our website is '+website.value.trim(), note.value.trim()].filter(Boolean).join('\n\n');
@@ -556,7 +560,15 @@
     status.textContent='';
     find('.manual-copy')?.remove();
   }
-  dialog.addEventListener('input', update);
+  dialog.addEventListener('input', () => {
+    update();
+    requestId = undefined;
+    if(sent){
+      sent=false;
+      submit.disabled=false;
+      submit.textContent='Send enquiry';
+    }
+  });
   dialog.addEventListener('change', update);
   find('.dismiss').onclick=()=>dialog.close();
   dialog.onclick=e=>{
@@ -568,6 +580,49 @@
     if (!prepared) emit('inquiry_started','draft');
     prepared=true;
   });
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if (!live || sending || sent) return;
+    if (!note.value.trim()) {
+      status.textContent='Please add a short message.';
+      note.focus();
+      return;
+    }
+    sending=true;
+    submit.disabled=true;
+    submit.textContent='Sending…';
+    status.textContent='';
+    const fields=[...form.querySelectorAll('input, select, textarea')];
+    fields.forEach(el=>el.disabled=true);
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try {
+      requestId ||= crypto.randomUUID();
+      const response=await fetch(endpoint,{
+        method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+        signal:controller.signal,
+        body:JSON.stringify({action:'send',id:requestId,page:location.pathname.replace(/\/index\.html$/, '/'),
+          topic:service.value,website:website.value.trim(),email:find('[name=reply]').value.trim(),
+          message:note.value.trim(),extra:find('[name=extra]').value})
+      });
+      if (response.status!==204) throw new Error('Unconfirmed');
+      sent=true;
+      prepared=false;
+      form.reset();
+      submit.textContent='Received';
+      update();
+      status.textContent='Thanks. Your message is in my inbox. I’ll reply by email.';
+    } catch {
+      status.textContent='I couldn’t confirm delivery. Retry or use the email draft below. Your message is still here.';
+      submit.disabled=false;
+      submit.textContent='Retry';
+    } finally {
+      sending=false;
+      clearTimeout(timeout);
+      fields.forEach(el=>el.disabled=false);
+      if(dialog.open) status.focus();
+    }
+  };
   find('#compose').onclick=()=>emit('email_open','draft');
   const copy=async (value,what)=>{
     find('.manual-copy')?.remove();
@@ -590,6 +645,12 @@
   find('#copy-email').onclick=()=>copy(email,'email');
   find('#copy-draft').onclick=()=>copy(draft(),'draft');
   function open() {
+    if(sent) {
+      sent=false;
+      submit.disabled=false;
+      submit.textContent='Send enquiry';
+      requestId=undefined;
+    }
     update();
     dialog.showModal();
     emit('inquiry_open','project');
@@ -605,7 +666,7 @@
   if(direct){
     const actions=document.createElement('div');
     actions.className='direct-contact';
-    actions.innerHTML='<button type="button" class="text-link" aria-haspopup="dialog">Start a project draft</button>';
+    actions.innerHTML='<button type="button" class="text-link" aria-haspopup="dialog">Send a project enquiry</button>';
     actions.firstChild.onclick=open;
     direct.after(actions);
   }

@@ -100,3 +100,29 @@ const meta = JSON.parse(read('world-source/build-meta.json'));
 const entry = Object.values(meta.outputs).find(item=>item.entryPoint==='entry.jsx');
 assert.ok(entry && entry.bytes<130000);
 console.log('Content paths, proof links and lightweight entry passed.');
+
+const origins = new Set();
+const titles = new Set();
+const descriptions = new Set();
+const siteMap = attrs(read('sitemap.xml'), /<loc>([^<]+)<\/loc>/g);
+for (const path of pages) {
+  const body = read(path);
+  assert.ok(body.match(/<title>[^<]+<\/title>/), path);
+  if(body.includes('name="robots" content="noindex')) continue;
+  const canonical = body.match(/rel="canonical" href="([^"]+)"/)?.[1];
+  const title = body.match(/<title>([^<]+)<\/title>/)[1];
+  const desc = body.match(/name="description" content="([^"]+)"/)?.[1];
+  assert.ok(desc && !descriptions.has(desc) && !titles.has(title),path);
+  descriptions.add(desc);
+  titles.add(title);
+  assert.equal(canonical, 'https://kunal-vardhan.github.io/'+path.replace(/index\.html$/,''));
+  assert.ok(body.includes('property="og:url" content="'+canonical+'"'));
+  assert.ok(body.includes('/studio/activity.js'),path);
+  assert.equal((body.match(/<h1\b/g)||[]).length,1,path);
+  const linked = JSON.parse(body.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  assert.ok(linked['@graph'].some(o=>o['@id']===canonical+'#page' && o.url===canonical));
+  origins.add(canonical);
+}
+assert.deepEqual(origins, siteMap);
+assert.equal(origins.size,19);
+console.log(origins.size,'canonical pages checked against the sitemap, JSON-LD and social metadata.');

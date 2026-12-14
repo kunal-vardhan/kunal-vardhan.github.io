@@ -1444,7 +1444,7 @@ body .desk-ebooks .book :is(button, output, span) {
 .case-prose h3 {
   margin: 32px 0 12px;
 }
-.case-prose h4 {
+.case-prose .journey-lane h3 {
   font-size: 1.17rem;
   letter-spacing: -0.0064em;
   line-height: 1.32;
@@ -2890,3 +2890,18 @@ html.calm *::before,html.calm *::after {animation:none!important;transition:none
   .library .tip {display:none}
 }
 .modern-planning:first-child {margin:0 0 32px; padding:0 0 30px; border-top:0; border-bottom:1px solid var(--edge)}
+
+#project form {text-align:left}
+#project [role=status]:empty {display:none}
+#project [role=status]:focus {outline:none}
+#project [type=submit]:disabled {opacity:.72;cursor:default}
+#project :is(input,textarea,select):focus-visible {outline:2px solid var(--blue);outline-offset:1px}
+#project .draft-actions .text-link {line-height:1.5}
+#project .draft-actions a.btn {font-weight:560}
+#project select {appearance:none;background-image:linear-gradient(45deg,transparent 50%,#194bf5 50%),linear-gradient(135deg,#194bf5 50%,transparent 50%);background-size:6px 6px;background-repeat:no-repeat;background-position:right 21px center,right 15px center;padding-right:38px}
+.case-prose .journey-lane h3 {margin:14px 0}
+@media(max-height:740px){
+  #project {padding-block:21px}
+  #project h2 {font-size:1.8rem}
+  #project label,#project .draft-actions {margin-top:10px}
+}
