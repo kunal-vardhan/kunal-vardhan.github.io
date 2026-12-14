@@ -10,7 +10,8 @@ import { createRoot } from "react-dom/client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Text3D } from "@react-three/drei/core/Text3D.js";
 import * as T from "three";
-import { clamp, path } from "./journey.mjs";
+import { clamp } from "./journey.mjs";
+import { cameraAt, path } from "./camera.mjs";
 
 // Project the print layer onto the same camera at a chosen distance. Objects
 // with thickness and off-axis details retain perspective as they go by.
@@ -352,7 +353,7 @@ function Scene({ s, font }) {
                 ))
               : [],
           )}
-          {index > 0 && index < 3 && <Wall s={s} />}
+          {Math.abs(index - 2) <= 1 && <Wall s={s} />}
         </group>
       )}
     </>
@@ -371,6 +372,8 @@ class Boundary extends React.Component {
   }
 }
 export function mountWorld(s, font) {
+  s.cameraAt = cameraAt;
+  s.cam = cameraAt(s.t, s.w, s.h, s.x, s.y, s.zoom);
   const root = createRoot(document.getElementById("solid"));
   s.fail = () => {
     document.documentElement.classList.remove("with-cards");

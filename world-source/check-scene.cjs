@@ -36,17 +36,17 @@ const fake = () => ({
 });
 const rows = [
   "Hello",
-  "Three ways to help",
   "DigitalAPI",
-  "5",
-  "What I do",
+  "Three products",
   "Where I can help",
+  "What I do",
   "Process",
   "Feedback",
+  "5",
   "Tell me",
 ];
 (async () => {
-  const { cameraAt } = await import("./journey.mjs");
+  const { cameraAt } = await import("./camera.mjs");
   let s = {
     x: 0,
     y: 0,

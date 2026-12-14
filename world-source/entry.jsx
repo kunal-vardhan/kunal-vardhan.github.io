@@ -1,6 +1,6 @@
 import Lenis from "lenis";
 import { gsap } from "gsap";
-import { progress, cameraAt, advance, clamp } from "./journey.mjs";
+import { progress, advance, clamp } from "./journey.mjs";
 const root = document.documentElement;
 const stages = [...document.querySelectorAll("[data-stage]")];
 const cards = [...document.querySelectorAll(".sample")].map((el) => ({
@@ -102,7 +102,7 @@ function update() {
   s.t = progress(scrollY, s.centres);
   s.active = s.calm ? -1 : hot;
   s.zoom = s.calm ? 0 : s.zoom + ((hot < 0 ? 0 : 1) - s.zoom) * ease;
-  s.cam = cameraAt(s.t, s.w, s.h, s.x, s.y, s.zoom, s.cam);
+  if (s.cameraAt) s.cam = s.cameraAt(s.t, s.w, s.h, s.x, s.y, s.zoom, s.cam);
   cards.forEach((c, i) => {
     advance(c, dt, i === hot, s.calm);
     c.dim += ((!s.calm && hot >= 0 && hot !== i ? 0.3 : 0) - c.dim) * ease;
@@ -117,7 +117,7 @@ function update() {
 s.refresh = () => (dirty = true);
 update();
 gsap.ticker.add(update);
-if (!s.low) {
+if (!s.low && !navigator.connection?.saveData) {
   const probe = document.createElement("canvas");
   const gl = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (gl) {

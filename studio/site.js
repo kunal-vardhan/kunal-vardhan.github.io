@@ -103,10 +103,20 @@
           (card) =>
             (card.hidden =
               b.dataset.filter !== "all" &&
-              card.dataset.category !== b.dataset.filter),
+              (b.dataset.filter === "saas" ? ["consumer","local"].includes(card.dataset.category) : card.dataset.category !== b.dataset.filter)),
         );
       };
     });
+    buttons.find(b => b.dataset.filter === "saas")?.click();
+    const revealTarget = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.hidden && group.contains(target)) {
+        buttons.find(b => b.dataset.filter === "all")?.click();
+        target.scrollIntoView({ block: "start" });
+      }
+    };
+    revealTarget();
+    addEventListener("hashchange", revealTarget);
   });
   const lumos = $(".lumos-board");
   if (lumos) {
@@ -321,12 +331,12 @@
   if (map) {
     const scenes = ["stack","amp","audit","column","links","results"];
     const prompts = [
-      "What can a buyer do with this product that they can’t do with their current setup?",
-      "Who’s using the software, and who has to approve the spend?",
-      "Do buyers want a definition, a fix or a side-by-side comparison?",
-      "Can an existing guide answer the question with a better example?",
-      "What do prospects keep asking on demos that the website still doesn’t explain?",
-      "Which deal or product launch would this page help with?"
+      "Can a check catch the wrong price even when the endpoint returns 200?",
+      "Who gets paged when checkout breaks, and who signs off on a new tool?",
+      "Do results compare response checks or just list software?",
+      "Which guide already ranks for this question?",
+      "What was the last checkout failure that uptime checks missed?",
+      "How will sales decide which demo requests are a fit?"
     ];
     const stage = make("div","input-stage"), disc = make("div","input-disc");
     stage.setAttribute("role","group");
@@ -356,10 +366,10 @@
   const funnel = document.querySelector(".funnel");
   if (funnel) {
     const examples = [
-      "Guide · What is API management?",
-      "Comparison · DigitalAPI vs. MuleSoft",
-      "Cost page · What will implementation cost?",
-      "Troubleshooting · Fix an API rate limit error"
+      "Guide · Why checkout can fail when the API returns 200",
+      "Comparison · Uptime checks vs response validation",
+      "Cost example · Monitor checkout every minute across three regions",
+      "Tutorial · Reduce duplicate alerts during a checkout incident"
     ];
     const readout = make("p","diagram-example");
     readout.setAttribute("aria-live","polite");
@@ -384,12 +394,12 @@
       "An implementation guide explains the work involved in switching.",
       "An architecture guide shows where a marketplace fits in the API stack."
     ] : [
-      "A guide to API management links out to the buyer’s next question.",
-      "Start with a definition and show how an API gateway works.",
-      "Show where an API gateway fits in a healthcare platform.",
-      "Explain what to do when a request hits a rate limit.",
-      "Compare the two platforms the team has shortlisted.",
-      "Give buyers an implementation checklist before they book a demo."
+      "The API monitoring guide connects basic uptime checks to response validation.",
+      "Link from the uptime guide to the comparison where an HTTP status stops telling the full story.",
+      "Link a checkout tutorial to a worked example of a price mismatch.",
+      "Send a reader debugging bad data to the response validation tutorial.",
+      "Let comparison readers estimate the cost of repeated checks.",
+      "Offer a demo with a sample checkout flow after the cost breakdown."
     ];
     const points = [[50,50],[50,10],[82,35],[77,83],[23,83],[18,35]];
     const paper = make("p","diagram-example");
@@ -449,7 +459,7 @@
 
   // Perspective is local to each scene. Only visible surfaces respond to
   // scroll and pointer input. All reading and click targets stay in flow.
-  const scenes = all(".service-path li,.journey li,.input-stage,.cluster,.cluster-map,.funnel,.roadmap article,.case-hub-card,.case-flow-step,.journey-lane,.lumos-fact,.feud,.process-output,.case-page-metrics > div,.feedback-stage,.review-card,.selected-sample,.visual-work-card,.saas-card,.proof-gallery figure,.evidence-frame,.case-meta,.calendar-grid-wrap,.service-index a,.fact-row");
+  const scenes = all(".scope-cards article,.service-path li,.journey li,.input-stage,.cluster,.cluster-map,.funnel,.roadmap article,.case-hub-card,.case-flow-step,.journey-lane,.lumos-fact,.feud,.process-output,.case-page-metrics > div,.feedback-stage,.review-card,.selected-sample,.visual-work-card,.saas-card,.proof-gallery figure,.evidence-frame,.case-meta,.calendar-grid-wrap,.service-index a,.fact-row");
   const visible = new Set();
   let tick = 0, targetX = 0, targetY = 0, x = 0, y = 0;
   function schedule() {
@@ -495,4 +505,108 @@
   addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
   addEventListener("studio-motion",schedule);
+})();
+
+// Only fixed action names and public page paths enter the event queue.
+// A draft stays in the dialog until the visitor chooses email or copy.
+(() => {
+  const emit = (event, item) => {
+    (window.dataLayer ||= []).push({event, page: location.pathname, item});
+  };
+  if (location.pathname.match(/^\/case-studies\/(?!index).+\.html$/)) emit('case_study_view','article');
+  for (const a of document.querySelectorAll('.visual-work-head a,.selected-sample a,.case-reading a,.sample')) {
+    a.addEventListener('click', () => emit('sample_open', a.pathname+a.hash));
+  }
+  for (const card of document.querySelectorAll('.visual-work-card,.sample')) {
+    let timer;
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse') timer = setTimeout(() => emit('sample_preview',card.id || card.pathname),1200);
+    });
+    card.addEventListener('pointerleave',()=>clearTimeout(timer));
+  }
+  const email = 'kunalwritescopy@gmail.com';
+  const direct = document.querySelector('.email,.contact-actions a[href^="mailto:"]');
+  direct?.addEventListener('click',()=>emit('email_open','direct'));
+  if (!window.HTMLDialogElement?.prototype.showModal) return;
+  const dialog = document.createElement('dialog');
+  dialog.id='project';
+  dialog.setAttribute('aria-labelledby','project-title');
+  dialog.setAttribute('data-lenis-prevent','');
+  dialog.innerHTML = '<button type="button" class="dismiss" aria-label="Close project draft">×</button>'+
+    '<p class="eyebrow">Project enquiry</p><h2 id="project-title">Tell me where you’re stuck</h2>'+
+    '<p>Start a draft here. You’ll review and send it in your email app, or you can copy it into a message.</p>'+
+    '<label>What do you need?<select><option>Help deciding where to start</option><option>SaaS writing</option><option>SEO content strategy</option><option>A content audit</option><option>Technical SEO</option></select></label>'+
+    '<label>Website <span>(optional)</span><input type="text" inputmode="url" autocomplete="url" maxlength="180" placeholder="yourcompany.com"></label>'+
+    '<label>What would you like to improve?<textarea rows="3" maxlength="600" placeholder="We get traffic to our guides, but very few demo requests."></textarea></label>'+
+    '<div class="draft-actions"><a class="btn btn-primary" id="compose">Open email draft</a><button type="button" class="btn btn-secondary" id="copy-draft">Copy message</button></div>'+
+    '<div class="draft-actions"><button type="button" class="text-link" id="copy-email">Copy email address</button><a class="text-link" href="https://www.linkedin.com/in/kunal-vardhan">LinkedIn</a></div>'+
+    '<p class="draft-address">'+email+'</p><p role="status"></p>';
+  document.body.append(dialog);
+  const find = s => dialog.querySelector(s);
+  const service = find('select'), website = find('input'), note = find('textarea'), status = find('[role=status]');
+  const kind = location.pathname.split('/')[2];
+  service.selectedIndex = ['','content-marketing','content-strategy','content-audit','technical-seo'].indexOf(kind);
+  if(service.selectedIndex < 0) service.selectedIndex=0;
+  function draft() {
+    return ['Hi Kunal,','I’d like to discuss '+service.value.toLowerCase().replace('saas','SaaS').replace('seo','SEO')+'.',
+      website.value.trim() && 'Our website is '+website.value.trim(), note.value.trim()].filter(Boolean).join('\n\n');
+  }
+  function update() {
+    find('#compose').href='mailto:'+email+'?subject='+encodeURIComponent('Project enquiry · '+service.value)+'&body='+encodeURIComponent(draft());
+    status.textContent='';
+    find('.manual-copy')?.remove();
+  }
+  dialog.addEventListener('input', update);
+  dialog.addEventListener('change', update);
+  find('.dismiss').onclick=()=>dialog.close();
+  dialog.onclick=e=>{
+    const r=dialog.getBoundingClientRect();
+    if(e.target===dialog && (e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)) dialog.close();
+  };
+  let prepared=false;
+  dialog.addEventListener('input',()=>{
+    if (!prepared) emit('inquiry_started','draft');
+    prepared=true;
+  });
+  find('#compose').onclick=()=>emit('email_open','draft');
+  const copy=async (value,what)=>{
+    find('.manual-copy')?.remove();
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent=what==='email'?'Address copied.':'Message copied. Paste it into your email or LinkedIn.';
+      emit('inquiry_copy',what);
+    } catch {
+      status.textContent='Copy the selected text below.';
+      const text=document.createElement('textarea');
+      text.className='manual-copy';
+      text.setAttribute('aria-label','Text to copy');
+      text.readOnly=true;
+      text.value=value;
+      dialog.append(text);
+      text.focus();
+      text.select();
+    }
+  };
+  find('#copy-email').onclick=()=>copy(email,'email');
+  find('#copy-draft').onclick=()=>copy(draft(),'draft');
+  function open() {
+    update();
+    dialog.showModal();
+    emit('inquiry_open','project');
+  }
+  for(const a of document.querySelectorAll('a.nav-cta,.btn[href$="#contact"],.saas-conversion .btn[href^="mailto:"]')) {
+    a.setAttribute('aria-haspopup','dialog');
+    a.onclick=e=>{
+      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      open();
+    };
+  }
+  if(direct){
+    const actions=document.createElement('div');
+    actions.className='direct-contact';
+    actions.innerHTML='<button type="button" class="text-link" aria-haspopup="dialog">Start a project draft</button>';
+    actions.firstChild.onclick=open;
+    direct.after(actions);
+  }
 })();

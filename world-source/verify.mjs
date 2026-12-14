@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {FontLoader, TextGeometry} from 'three-stdlib';
-import {advance, cameraAt, progress, points} from './journey.mjs';
+import {cameraAt, points} from './camera.mjs';
+import {advance, progress} from './journey.mjs';
 
 const git = (...args) => execFileSync('git', args, {encoding:'utf8',cwd:'..'});
 const pages = git('ls-files','*.html').trim().split('\n');
@@ -12,7 +13,7 @@ const all = pages.map(read).join('\n');
 const attrs = (s, re) => new Set(Array.from(s.matchAll(re), m=>m[1].replaceAll('&amp;', '&')));
 const links = s => attrs(s, /<a\b[^>]*href="([^"]+)"/g);
 const images = s => attrs(s, /<img\b[^>]*src="([^"]+)"/g);
-const before = pages.map(p=>git('show','76864a2:'+p)).join('\n');
+const before = git('ls-tree','-r','--name-only','76864a2').trim().split('\n').filter(p=>p.endsWith('.html')).map(p=>git('show','76864a2:'+p)).join('\n');
 const problems = [];
 for (const href of links(before)) {
   if (!links(all).has(href)) problems.push('Missing link '+href);
@@ -86,3 +87,16 @@ assert.match(read('about.html').replace(/<[^>]*>/g,''), /I have developed a pers
 assert.equal((read('services/index.html').match(/>Explore [^<]+<\/a>/g)||[]).length,4);
 for (const name of ['reel','gamepad','dna','dash']) assert.ok(existsSync('../studio/'+name+'.webp'));
 console.log('Testimonial excerpts, About punchline and service links passed.');
+
+assert.doesNotMatch(all,/historical traffic estimate/i);
+const stages = [...source.matchAll(/<section [^>]*data-stage="(\d)"[^>]*>/g)].map(m=>[m[0].match(/ id="([^"]+)"/)[1],m[1]]);
+assert.deepEqual(stages,["home","results","selected-work","services","skills","working-together","feedback","about","contact"].map((id,i)=>[id,String(i)]));
+for (const p of pages.filter(p=>/^case-studies\/(?!index).*html$/.test(p))) {
+  const doc = read(p);
+  for (const target of ["/work.html#", "/results/", "/services/", "Read published page"]) assert.ok(doc.includes(target),p+target);
+}
+assert.ok(read("services/content-audit/index.html").includes("/sample-content-audit.html"));
+const meta = JSON.parse(read('world-source/build-meta.json'));
+const entry = Object.values(meta.outputs).find(item=>item.entryPoint==='entry.jsx');
+assert.ok(entry && entry.bytes<130000);
+console.log('Content paths, proof links and lightweight entry passed.');

@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   const previews=[...document.querySelectorAll(selector)];
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer=window.matchMedia('(hover: hover) and (pointer: fine)');
-  const speed=24;
   const items=[];
 
   const commit=state=>{
@@ -71,7 +70,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const end=Math.max(0,frame.scrollHeight-frame.clientHeight);
     if(end-frame.scrollTop<1)return;
     if(!state.prefetch)prefetchNearby(state);
-    play(state,end,25000*(end-frame.scrollTop)/end,'linear','forward');
+    play(state,end,25000*(end-frame.scrollTop)/end,'cubic-bezier(.08,.035,.89,.97)','forward');
   };
 
   const rewind=state=>{
@@ -82,7 +81,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     play(state,0,duration,'cubic-bezier(.4,0,.2,1)','return');
   };
 
-  previews.forEach(frame=>{
+  const mount=frame=>{
     if(!frame.hasAttribute('tabindex')&&!frame.closest('a'))frame.tabIndex=0;
     if(typeof frame.animate!=='function')return;
     const home=frame.classList.contains('visual-teaser-shot');
@@ -134,7 +133,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     frame.addEventListener('pointerdown',manual,{passive:true});
     frame.addEventListener('keydown',manual);
     frame.addEventListener('load',()=>forward(state),true);
-  });
+  };
+  if ('IntersectionObserver' in window) {
+    const nearby=new IntersectionObserver(entries=>{
+      for (const entry of entries) if(entry.isIntersecting){
+        nearby.unobserve(entry.target);
+        mount(entry.target);
+      }
+    },{rootMargin:'720px 0px'});
+    previews.forEach(frame=>nearby.observe(frame));
+  } else previews.forEach(mount);
 
   const suspend=()=>items.forEach(state=>{
     commit(state);

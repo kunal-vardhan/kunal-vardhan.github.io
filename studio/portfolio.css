@@ -2845,3 +2845,48 @@ html.calm *::before,html.calm *::after {animation:none!important;transition:none
   .input-stage,.lumos-controls,.night-line,.sky {display:none}
   .lumos-board,.lumos-board p {color:var(--ink)!important}
 }
+
+/* Keep the closing italic line and the wider headline clear of the sculpture. */
+.intro h1 {font-size:min(4.77vw,4.85rem); line-height:1.015; text-wrap:initial}
+.intro h1 br {display:block}
+.scope h2 {max-width:22ch; text-wrap:balance}
+.scope-lead,.scope-note {max-width:67ch; margin:24px 0; font-size:clamp(1.04rem,1.28vw,1.25rem); line-height:1.62; color:var(--sub)}
+.scope-cards {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin:42px 0}
+.scope-cards.paired {grid-template-columns:repeat(2,minmax(0,1fr))}
+.scope-cards article {padding:clamp(24px,2.45vw,44px); border:1px solid var(--edge); border-radius:20px; background:white; background-image:var(--edge-glow); box-shadow:var(--pane); transform:perspective(1250px) translateY(var(--rise)) rotateX(var(--slope,0deg))}
+.scope-cards h3 {font-size:clamp(1.52rem,2vw,2rem); margin-bottom:15px}
+.scope-cards p:last-child {line-height:1.6; color:var(--sub)}
+.proof-links,.draft-actions {display:flex; align-items:center; flex-wrap:wrap; gap:16px 28px; margin:24px 0}
+.proof-links a,.case-ref a,.selected-sample a,.review-card a {font-size:1rem; line-height:1.6}
+.case-ref,.review-card > a,.selected-sample a + a {margin-top:16px}
+.case-reading {border-left:3px solid var(--blue); padding-left:20px}
+.case-reading .proof-links {margin-top:12px}
+.case-reading h3 {font-size:1.32rem}
+.case-prose .review-card {margin:24px 0}
+.visual-work-card[hidden] {display:none}
+.visual-work-card:target {border-color:#6285f6}
+.direct-contact {margin:16px 0}
+.direct-contact button,#project .text-link {background:none; border:0; padding:0; cursor:pointer; font-size:1rem}
+#project {width:min(545px,94vw); max-height:92dvh; padding:clamp(22px,3vw,36px); overscroll-behavior:contain; background:var(--paper); margin:auto}
+#project .dismiss {position:absolute; right:14px; top:12px; background:white; color:var(--ink); border:1px solid var(--edge); border-radius:50%; height:40px; width:40px; font-size:1.6rem; cursor:pointer}
+#project h2 {font-size:clamp(1.8rem,3vw,2.55rem); margin:12px 0}
+#project p:not(.eyebrow),#project label span {color:var(--sub); line-height:1.45; font-size:.96rem; font-weight:400}
+#project label {display:block; font-weight:560; font-size:.98rem; margin-top:16px}
+#project :is(select,input,textarea) {border:1px solid #b8c8e3; border-radius:10px; padding:10px 12px; width:100%; font:400 1rem/1.4 Studio,sans-serif; color:var(--ink); background:white; margin-top:6px; display:block; resize:vertical}
+#project .draft-actions {margin:20px 0 8px; gap:14px 18px}
+#project .btn {font-size:.96rem; padding:13px 18px; min-height:44px; cursor:pointer}
+#project [role=status]:not(:empty) {margin-top:10px; color:var(--blue)}
+@media(max-width:900px) {
+  .scope-cards {grid-template-columns:1fr; margin:28px 0}
+}
+@media(max-width:740px) {
+  .intro h1 {font-size:min(9.42vw,4.25rem)}
+  .scope-cards.paired {grid-template-columns:1fr}
+  .proof-links {align-items:start; flex-direction:column}
+  .wall .sample .label p {font-size:1rem}
+  #project .btn {flex:1 1 135px}
+}
+@media(hover:none) {
+  .library .tip {display:none}
+}
+.modern-planning:first-child {margin:0 0 32px; padding:0 0 30px; border-top:0; border-bottom:1px solid var(--edge)}
