@@ -1657,11 +1657,16 @@ html.calm * {
 .cast {
   opacity: 0 !important;
 }
+/* Fiber gives its canvas wrapper inline pointer-events: auto. The entire
+   scene is decorative. HTML controls underneath own hover, clicks and taps. */
+#space,
+#space * {
+  pointer-events: none !important;
+}
 #space,
 #solid {
   position: fixed;
   inset: 0;
-  pointer-events: none;
   z-index: 5;
 }
 #solid {
