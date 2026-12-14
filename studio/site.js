@@ -119,10 +119,10 @@
     $(".lumos-trigger").onclick = (e) => {
       let on = lumos.classList.toggle("lit");
       e.currentTarget.setAttribute("aria-pressed", on);
-      e.currentTarget.textContent = on ? "Nox" : "Lumos?";
+      $(".lumos-trigger span").textContent = on ? "Nox" : "Lumos";
       $(".lumos-message").textContent = on
-        ? "Lumos!"
-        : "Move the light around. Or try a spell.";
+        ? "Those rewatches paid off."
+        : "A little light?";
     };
   }
   if (location.search.includes("hero=off")) $(".opening .object")?.remove();
@@ -137,7 +137,7 @@
   for (const { el } of sculptures)
     el.style.setProperty("--surface", "url(" + $(".master", el).src + ")");
   const views = all(
-    ".chart img,.portrait .punct,.network,.case-thumb,.feedback-stage,.service-path li,.journey li,.strategy-node,.selected-sample",
+    ".chart img,.portrait .punct,.network",
   );
   const links = all(".case-aside a");
   function animate() {
@@ -272,4 +272,227 @@
     b.onclick = () => show(i);
   });
   show(5);
+})();
+
+// Keep every original description in the document. Add selection controls only
+// after the interactive illustration can be built.
+(() => {
+  const all = (selector, el = document) => Array.from(el.querySelectorAll(selector));
+  const make = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const art = (name, cls = "glass-art") => {
+    const img = make("img", cls);
+    img.alt = "";
+    img.loading = "lazy";
+    img.width = img.height = 240;
+    img.src = "/studio/" + name + ".webp";
+    return img;
+  };
+  const root = document.documentElement;
+  const calm = () => root.classList.contains("calm");
+  const key = (cls, title) => {
+    const b = make("button", cls, title);
+    b.type = "button";
+    return b;
+  };
+  function select(buttons, callback, start = 0) {
+    function choose(i) {
+      buttons.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+      callback(i);
+    }
+    buttons.forEach((b,i) => {
+      b.onclick = () => choose(i);
+      b.onkeydown = e => {
+        if (!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key)) return;
+        e.preventDefault();
+        const n = (i + (/Left|Up/.test(e.key) ? -1 : 1) + buttons.length) % buttons.length;
+        buttons[n].focus({preventScroll:true});
+        choose(n);
+      };
+    });
+    choose(start);
+  }
+  // A different focal object and question for each planning input.
+  const map = document.querySelector(".strategy-map");
+  if (map) {
+    const scenes = ["stack","amp","audit","column","links","results"];
+    const prompts = [
+      "What can a buyer do with this product that they can’t do with their current setup?",
+      "Who’s using the software, and who has to approve the spend?",
+      "Do buyers want a definition, a fix or a side-by-side comparison?",
+      "Can an existing guide answer the question with a better example?",
+      "What do prospects keep asking on demos that the website still doesn’t explain?",
+      "Which deal or product launch would this page help with?"
+    ];
+    const stage = make("div","input-stage"), disc = make("div","input-disc");
+    stage.setAttribute("role","group");
+    stage.setAttribute("aria-label","Select a planning input");
+    const nodes = all(".strategy-node",map);
+    const buttons = nodes.map((node,i) => {
+      const button = key("input-key k"+i, node.querySelector("strong").textContent);
+      node.append(make("p","decision-question",prompts[i]));
+      node.id = "input-"+i;
+      button.setAttribute("aria-controls",node.id);
+      return button;
+    });
+    const focus = make("div","input-model");
+    stage.append(disc, focus, ...buttons);
+    map.prepend(stage);
+    map.classList.add("interactive");
+    map.lastElementChild.setAttribute("aria-live","polite");
+    select(buttons, i => {
+      nodes.forEach((node,k) => node.hidden = k!==i);
+      focus.replaceChildren(art(scenes[i]));
+      disc.style.setProperty("--spin", i*60+"deg");
+    });
+  }
+
+  // The bands are linked to example deliverables. Their accessible names
+  // include the same wording that appears in the static diagram.
+  const funnel = document.querySelector(".funnel");
+  if (funnel) {
+    const examples = [
+      "Guide · What is API management?",
+      "Comparison · DigitalAPI vs. MuleSoft",
+      "Cost page · What will implementation cost?",
+      "Troubleshooting · Fix an API rate limit error"
+    ];
+    const readout = make("p","diagram-example");
+    readout.setAttribute("aria-live","polite");
+    const buttons = Array.from(funnel.children, el => {
+      const [label, description] = el.textContent.split(" · ");
+      const b = key("band");
+      b.append(make("b","",label),make("span","",description));
+      return b;
+    });
+    funnel.replaceChildren(...buttons);
+    funnel.after(readout);
+    select(buttons,i => readout.textContent=examples[i]);
+  }
+  // Position the buttons and their connectors in the same coordinate space.
+  for (const cluster of all(".cluster,.cluster-map")) {
+    const detailed = cluster.matches(".cluster-map");
+    const prompts = detailed ? [
+      "The pillar introduces API management and gives readers a route into each question.",
+      "A pricing page helps a buyer estimate what the shortlist will cost.",
+      "A comparison narrows the list of tools against the team’s requirements.",
+      "A troubleshooting page takes a developer from an error to a fix.",
+      "An implementation guide explains the work involved in switching.",
+      "An architecture guide shows where a marketplace fits in the API stack."
+    ] : [
+      "A guide to API management links out to the buyer’s next question.",
+      "Start with a definition and show how an API gateway works.",
+      "Show where an API gateway fits in a healthcare platform.",
+      "Explain what to do when a request hits a rate limit.",
+      "Compare the two platforms the team has shortlisted.",
+      "Give buyers an implementation checklist before they book a demo."
+    ];
+    const points = [[50,50],[50,10],[82,35],[77,83],[23,83],[18,35]];
+    const paper = make("p","diagram-example");
+    paper.setAttribute("aria-live","polite");
+    const buttons = Array.from(cluster.children,(el,i) => {
+      const b = key("topic-key");
+      b.innerHTML=el.innerHTML;
+      b.style.left=points[i][0]+"%";
+      b.style.top=points[i][1]+"%";
+      return b;
+    });
+    const ns="http://www.w3.org/2000/svg";
+    const diagram=document.createElementNS(ns,"svg");
+    diagram.setAttribute("viewBox","0 0 100 100");
+    diagram.setAttribute("preserveAspectRatio","none");
+    diagram.setAttribute("aria-hidden","true");
+    const paths=points.slice(1).map(([x,y]) => {
+      const line = document.createElementNS(ns,"path");
+      line.setAttribute("d","M50 50 L"+x+" "+y);
+      diagram.append(line);
+      return line;
+    });
+    cluster.replaceChildren(diagram,...buttons);
+    cluster.classList.add("linked");
+    cluster.after(paper);
+    select(buttons, i => {
+      paths.forEach((p,k) => p.classList.toggle("carrying", !i || i===k+1));
+      paper.textContent=prompts[i];
+    });
+  }
+  // Service plates stay in a fixed column. Only their glass parts move.
+  function install(group, selector, images, slot) {
+    for (const parent of all(group)) all(selector,parent).forEach((item,i) => {
+      const img=art(images[i%images.length]);
+      (slot ? item.querySelector(slot) : item)?.prepend(img);
+    });
+  }
+  install(".service-path",":scope > li",["column","strategy","audit","links"],".journey-number");
+  install(".journey",":scope > li",["audit","links","stack","results"],".journey-number");
+  install(".roadmap",":scope > article",["stack","links","column","results"]);
+  install(".process-widget",".process-output",["audit","stack","column","results"]);
+  install(".case-hub-list",".case-hub-card",["links","column","results","stack"],".case-thumb");
+  install(".saas-grid",".saas-card",["audit","strategy","links","column","results","stack"]);
+  const board=document.querySelector(".lumos-board");
+  if (board) {
+    const stars=make("div","sky");
+    stars.setAttribute("aria-hidden","true");
+    for (let i=0;i<54;i++) {
+      const s=make("i","");
+      s.style.left=((i*79.3)%100)+"%";
+      s.style.top=((i*i*4.7+14)%100)+"%";
+      s.style.animationDelay=-(i%13)*.42+"s";
+      stars.append(s);
+    }
+    board.prepend(stars);
+  }
+
+  // Perspective is local to each scene. Only visible surfaces respond to
+  // scroll and pointer input. All reading and click targets stay in flow.
+  const scenes = all(".service-path li,.journey li,.input-stage,.cluster,.cluster-map,.funnel,.roadmap article,.case-hub-card,.case-flow-step,.journey-lane,.lumos-fact,.feud,.process-output,.case-page-metrics > div,.feedback-stage,.review-card,.selected-sample,.visual-work-card,.saas-card,.proof-gallery figure,.evidence-frame,.case-meta,.calendar-grid-wrap,.service-index a,.fact-row");
+  const visible = new Set();
+  let tick = 0, targetX = 0, targetY = 0, x = 0, y = 0;
+  function schedule() {
+    if (!tick && visible.size && !calm()) tick=requestAnimationFrame(paint);
+  }
+  function paint() {
+    tick=0;
+    if(calm()) return;
+    x+=(targetX-x)*.11;
+    y+=(targetY-y)*.11;
+    const height=innerHeight;
+    const batch=Array.from(visible, el => {
+      const r=el.getBoundingClientRect();
+      const t=Math.max(-1,Math.min(1, (r.y+r.height/2-height*.5)/height*1.55));
+      return [el,t];
+    });
+    for(const [el,t] of batch) {
+      el.style.setProperty("--turn", (x*7+t*12).toFixed(2)+"deg");
+      el.style.setProperty("--tip", (y*-6-t*9).toFixed(2)+"deg");
+      el.style.setProperty("--drift", (t*26+x*6).toFixed(2)+"px");
+      el.style.setProperty("--shine", (50+x*40-t*25).toFixed(1)+"%");
+      el.style.setProperty("--rise", (Math.max(0,t-.28)*24).toFixed(2)+"px");
+      el.style.setProperty("--slope",(Math.max(0,t-.28)*13).toFixed(2)+"deg");
+    }
+    if(Math.abs(x-targetX)+Math.abs(y-targetY)>.003) schedule();
+  }
+  const observer=new IntersectionObserver(entries => {
+    for(const {target,isIntersecting} of entries) {
+      if(isIntersecting) {
+        visible.add(target);
+        target.classList.add("entered");
+      } else visible.delete(target);
+    }
+    schedule();
+  },{rootMargin:"40px"});
+  scenes.forEach(el => {el.classList.add("relief");observer.observe(el);});
+  addEventListener("pointermove", e => {
+    if (e.pointerType!=="mouse" || calm()) return;
+    targetX=e.clientX/innerWidth*2-1;
+    targetY=e.clientY/innerHeight*2-1;
+    schedule();
+  },{passive:true});
+  addEventListener("scroll",schedule,{passive:true});
+  addEventListener("resize",schedule);
+  addEventListener("studio-motion",schedule);
 })();

@@ -60,7 +60,64 @@ def book():
   for i,(a,m) in enumerate([(12,blue),(14,dark),(16,ice),(18,thin),(21,chrome),(25,ice),(31,thin),(40,ice),(52,blue),(66,ice)]):
    page(side,i,a+(0 if i<4 else (i-4)*side*.84),m,.136 if not i else .054)
  box((0,0,.068),(.29,3.07,.28),blue,.132)
+def bead(pos,r,m):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=24,radius=r,location=pos)
+ ob=C.object;ob.data.materials.append(m)
+ for face in ob.data.polygons:face.use_smooth=True
+ return ob
+def bar(p,q,r,m):
+ v=Vector(q)-Vector(p)
+ bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=v.length,location=(Vector(p)+Vector(q))/2)
+ ob=C.object;ob.data.materials.append(m);bevel(ob,r*.28);aim(ob,q)
+ return ob
+def hobby():
+ if kind=='reel':
+  for y,m in [(-.46,chrome),(.46,thin)]:
+   ob=bar((0,y-.085,0),(0,y+.085,0),1.92,m)
+   ob.modifiers.clear()
+   for i in range(6):
+    a=i*math.tau/6
+    x,z=sin(a)*1.18,cos(a)*1.18
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=.474,depth=.44,location=(x,y,z),rotation=(pi/2,0,0))
+    cut=C.object
+    mod=ob.modifiers.new('Punch','BOOLEAN');mod.operation='DIFFERENCE';mod.object=cut
+    C.view_layer.objects.active=ob
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(cut,do_unlink=True)
+   bevel(ob,.049)
+  bar((0,-.38,0),(0,.38,0),1.69,blue)
+  bar((0,-.62,0),(0,.62,0),.45,dark)
+  bar((0,-.66,0),(0,-.61,0),.22,white)
+  return (5,-9,3),(0,0,0),4.64,-.32
+ if kind=='dna':
+  for i in range(15):
+   a=i*.407;v=Vector((cos(a)*.79,sin(a)*.79,0));p=Vector((0,0,i*.265-1.86))
+   bead(p+v,.162,thin);bead(p-v,.17,blue)
+   bar(p+v,p-v,.067,white if i%2 else chrome)
+   if i>0:
+    bar(last[0],p+v,.104,pale);bar(last[1],p-v,.1,blue)
+   last=[p+v,p-v]
+  return (2,-10,2.5),(0,0,0),5.04,.45
+ if kind=='gamepad':
+  box((0,.03,.13),(3.7,1,1.74),blue,.49)
+  for side in [-1,1]:
+   box((side*1.45,0,-.29),(1.17,1.13,2.49),blue,.55,(.12,-side*.28,0))
+   box((side*1.18,0,.89),(1,.72,.46),chrome,.19)
+   x=side*.54
+   bar((x,-.4,-.32),(x,-.67,-.32),.276,dark)
+   bar((x,-.67,-.32),(x,-.82,-.32),.228,chrome)
+  for i in range(4):
+   x=1.26+.303*cos(i*pi/2);z=.25+.303*sin(i*pi/2)
+   bar((x,-.455,z),(x,-.684,z),.129,[chrome,white,thin,white][i])
+  for i in [0,1]:box((-1.26,-.57-.012*i,.23),(.86 if i else .29,.26,.29 if i else .86),white,.063)
+  box((0,-.49,.4),(.32,.13,.12),ice,.06)
+  return (4,-10,5),(0,0,-.06),5.16,-.26
+ if kind=='dash':
+  box((0,0,0),(4,.52,.49),chrome,.092)
+  return (3,-10,4),(0,0,0),4.52,-.12
+
 def setup():
+ if kind in ['reel','dna','gamepad','dash']:return hobby()
  if kind=='book':
   book();return (5.7,-10,6.6),(0,0,1.12),6.42,-.58
  if kind in ['amp','hash','quote','a']:
@@ -124,4 +181,11 @@ for i,(p,w,h,power,tint) in enumerate([((-3,-4,6),5,1.5,540,(1,1,1)),((5,2,4),1.
  bpy.ops.object.light_add(type='AREA',location=p);ob=C.object;ob.data.shape='RECTANGLE';ob.data.size=w;ob.data.size_y=h;ob.data.energy=power;ob.data.color=tint;aim(ob,center)
 for p,d,m in [((0,7,1),(5,.2,15),dark),((6,-2,0),(.1,2,12),dark),((-6,-2,1),(.1,2,10),blue),((0,0,-4),(16,6,.18),pale)]:
  o=box(p,d,m,0.01);o.visible_camera=False
-S.render.filepath='/tmp/'+kind+'.png';bpy.ops.render.render(write_still=True)
+if kind in ['reel','dna','gamepad','dash']:
+ S.render.image_settings.file_format='WEBP'
+ S.render.image_settings.color_mode='RGBA'
+ S.render.image_settings.quality=96
+ S.render.filepath=os.path.abspath('studio/'+kind+'.webp')
+ bpy.ops.render.render(write_still=True)
+else:
+ S.render.filepath='/tmp/'+kind+'.png';bpy.ops.render.render(write_still=True)

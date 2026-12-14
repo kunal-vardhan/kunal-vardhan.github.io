@@ -73,3 +73,16 @@ for(const hz of [30,60,120]) {
   assert.equal(card.offset,0);
 }
 console.log('Heading geometry, camera path, hover easing, rewind and reduced motion passed.');
+
+// Attributed feedback may be shortened, but the words must be the client's.
+const reviews = html => Array.from(html.matchAll(/<blockquote>“([^”]+)”<\/blockquote>\s*<(?:footer|figcaption)><strong>([^<]+)<\/strong>/g), m=>[m[2],m[1]]);
+for (const file of ["about.html","index.html"]) {
+  const previous = new Map(reviews(git('show','76864a2:'+file)));
+  const current = reviews(read(file));
+  assert.equal(current.length,file==='about.html'?6:3);
+  for(const [name,quote] of current) assert.ok(previous.get(name)?.includes(quote),name);
+}
+assert.match(read('about.html').replace(/<[^>]*>/g,''), /I have developed a personal grudge against em dashes\./);
+assert.equal((read('services/index.html').match(/>Explore [^<]+<\/a>/g)||[]).length,4);
+for (const name of ['reel','gamepad','dna','dash']) assert.ok(existsSync('../studio/'+name+'.webp'));
+console.log('Testimonial excerpts, About punchline and service links passed.');
