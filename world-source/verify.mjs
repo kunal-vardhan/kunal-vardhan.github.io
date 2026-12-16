@@ -6,8 +6,18 @@ import {cameraAt, points} from './camera.mjs';
 import {advance, progress} from './journey.mjs';
 
 const git = (...args) => execFileSync('git', args, {encoding:'utf8',cwd:'..'});
-const pages = git('ls-files','*.html').trim().split('\n');
+const htmlFiles = git('ls-files','*.html').trim().split('\n').filter(p=>!/^google[a-f0-9]+\.html$/.test(p));
 const read = file => readFileSync('../'+file, 'utf8');
+const aliases = htmlFiles.filter(p=>read(p).includes('http-equiv="refresh"'));
+for (const alias of aliases) {
+  const path = '/' + alias.replace(/\.html$/, '/');
+  const body = read(alias);
+  assert.ok(htmlFiles.includes(path.slice(1) + 'index.html'), alias);
+  assert.ok(body.includes('location.replace("' + path + '" + location.search + location.hash)'), alias);
+  assert.ok(body.includes('content="0; url=' + path + '"'), alias);
+  assert.ok(body.includes('rel="canonical" href="https://kunal-vardhan.github.io' + path + '"'), alias);
+}
+const pages = htmlFiles.filter(p=>!aliases.includes(p));
 const source = read('index.html');
 const all = pages.map(read).join('\n');
 const attrs = (s, re) => new Set(Array.from(s.matchAll(re), m=>m[1].replaceAll('&amp;', '&')));
@@ -16,7 +26,8 @@ const images = s => attrs(s, /<img\b[^>]*src="([^"]+)"/g);
 const before = git('ls-tree','-r','--name-only','76864a2').trim().split('\n').filter(p=>p.endsWith('.html')).map(p=>git('show','76864a2:'+p)).join('\n');
 const problems = [];
 for (const href of links(before)) {
-  if (!links(all).has(href)) problems.push('Missing link '+href);
+  const current = aliases.some(file=>href.split(/[?#]/)[0]==='/'+file) ? href.replace(/\.html(?=[?#]|$)/,'/') : href;
+  if (!links(all).has(current)) problems.push('Missing link '+href);
 }
 for (const src of images(before)) {
   if (!images(all).has(src) && !src.endsWith('logo-lockup.svg')) problems.push('Missing image '+src);
@@ -27,6 +38,7 @@ for (const p of pages) {
     if (url.origin !== 'https://portfolio.test') continue;
     let file = decodeURIComponent(url.pathname.slice(1));
     if (!file || file.endsWith('/')) file+='index.html';
+    if (aliases.includes(file)) problems.push(p+' links to legacy URL '+src);
     if (!existsSync('../'+file)) problems.push(p+' missing '+src);
     else if (url.hash && file.endsWith('.html') && !read(file).includes('id="'+url.hash.slice(1)+'"'))
       problems.push(p+' missing target '+src);
@@ -79,11 +91,11 @@ console.log('Heading geometry, camera path, hover easing, rewind and reduced mot
 const reviews = html => Array.from(html.matchAll(/<blockquote>“([^”]+)”<\/blockquote>\s*<(?:footer|figcaption)><strong>([^<]+)<\/strong>/g), m=>[m[2],m[1]]);
 for (const file of ["about.html","index.html"]) {
   const previous = new Map(reviews(git('show','76864a2:'+file)));
-  const current = reviews(read(file));
+  const current = reviews(read(file === 'about.html' ? 'about/index.html' : file));
   assert.equal(current.length,file==='about.html'?6:3);
   for(const [name,quote] of current) assert.ok(previous.get(name)?.includes(quote),name);
 }
-assert.match(read('about.html').replace(/<[^>]*>/g,''), /I have developed a personal grudge against em dashes\./);
+assert.match(read('about/index.html').replace(/<[^>]*>/g,''), /I have developed a personal grudge against em dashes\./);
 assert.equal((read('services/index.html').match(/>Explore [^<]+<\/a>/g)||[]).length,4);
 for (const name of ['reel','gamepad','dna','dash']) assert.ok(existsSync('../studio/'+name+'.webp'));
 console.log('Testimonial excerpts, About punchline and service links passed.');
@@ -91,11 +103,11 @@ console.log('Testimonial excerpts, About punchline and service links passed.');
 assert.doesNotMatch(all,/historical traffic estimate/i);
 const stages = [...source.matchAll(/<section [^>]*data-stage="(\d)"[^>]*>/g)].map(m=>[m[0].match(/ id="([^"]+)"/)[1],m[1]]);
 assert.deepEqual(stages,["home","results","selected-work","services","skills","working-together","feedback","about","contact"].map((id,i)=>[id,String(i)]));
-for (const p of pages.filter(p=>/^case-studies\/(?!index).*html$/.test(p))) {
+for (const p of pages.filter(p=>/^case-studies\/[^/]+\/index\.html$/.test(p))) {
   const doc = read(p);
-  for (const target of ["/work.html#", "/results/", "/services/", "Read published page"]) assert.ok(doc.includes(target),p+target);
+  for (const target of ["/work/#", "/results/", "/services/", "Read published page"]) assert.ok(doc.includes(target),p+target);
 }
-assert.ok(read("services/content-audit/index.html").includes("/sample-content-audit.html"));
+assert.ok(read("services/content-audit/index.html").includes("/sample-content-audit/"));
 const meta = JSON.parse(read('world-source/build-meta.json'));
 const entry = Object.values(meta.outputs).find(item=>item.entryPoint==='entry.jsx');
 assert.ok(entry && entry.bytes<130000);

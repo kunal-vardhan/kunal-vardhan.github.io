@@ -239,32 +239,32 @@
     [
       "An API overview and a rate-limit error guide belong together. But they answer different questions, so each gets its own page.",
       "See the API content map",
-      "/case-studies/api-organic-growth.html#planning",
+      "/case-studies/api-organic-growth/#planning",
     ],
     [
       "A buyer researching a platform needs more than a definition. I map the questions about cost, integration and alternatives that come next.",
       "Explore the enterprise software project",
-      "/case-studies/enterprise-software-content.html",
+      "/case-studies/enterprise-software-content/",
     ],
     [
       "When buyers ask how two tools differ, I link the introductory guide to a comparison. They can go straight to the trade-offs.",
       "See the comparison page",
-      "/work.html#featured-2",
+      "/work/#featured-2",
     ],
     [
       "For generative search, I’d make each claim easy to check. If a page compares two products, I’d name the feature, the limits and the source.",
       "See how I research a page",
-      "/case-studies/api-organic-growth.html#execution",
+      "/case-studies/api-organic-growth/#execution",
     ],
     [
       "For answer engines, I’d start with the question. If an API request fails, explain what the error means before walking through the fix.",
       "Read the troubleshooting sample",
-      "/work.html#featured-1",
+      "/work/#featured-1",
     ],
     [
       "Someone searching for “API rate limit exceeded” needs a fix. Someone comparing DigitalAPI and MuleSoft needs to choose a platform.",
       "See both writing samples",
-      "/work.html#selected-work-title",
+      "/work/#selected-work-title",
     ],
   ];
   function show(i) {
@@ -510,7 +510,7 @@
 // No enquiry details enter the aggregate activity counters.
 (() => {
   const {emit,endpoint,live} = window.portfolioActivity || {emit:()=>{},live:false};
-  if (location.pathname.match(/^\/case-studies\/(?!index).+\.html$/)) emit('case_study_view','article');
+  if (location.pathname.match(/^\/case-studies\/[^/]+\/(?:index\.html)?$/)) emit('case_study_view','article');
   for (const a of document.querySelectorAll('.visual-work-head a,.selected-sample a,.case-reading a,.sample')) {
     a.addEventListener('click', () => emit('sample_open', a.closest('.visual-work-card')?.id || a.pathname+a.hash));
   }
